@@ -6,14 +6,14 @@
 |---|---|
 | TypeScript strict | Đạt |
 | ESLint, không cho warning | Đạt |
-| Jest + React Native Testing Library | 58/58 test, 7/7 suite đạt |
+| Jest + React Native Testing Library | 59/59 test, 7/7 suite đạt |
 | Công thức KPI và chấm công | 100% lines trong engine tính toán được bao phủ |
 | Expo Doctor | 20/20 kiểm tra đạt |
 | Expo install --check | Dependency native tương thích SDK 58 |
 | Export Android / Hermes | Thành công, có bundle thực trong artifacts/android-bundle |
 | Export web | Thành công |
 | Chrome smoke test 320/360/430px | Đạt; có kiểm tra offline, giờ nhập cập nhật ngay, mốc KPI và form tại chiều cao 380px |
-| Build APK local | Lần đầu lỗi Ninja 1.10.2; đang chạy lại với Ninja 1.13.2 đã xác minh checksum |
+| Build APK local | Đã tạo APK sau khi nâng Ninja 1.10.2 → 1.13.2; đang xác minh bản đóng gói cuối |
 
 Jest kiểm thử: sản lượng 0; 99/240 trong một giờ; 792/1.920 trong 8 giờ; 56 Mix Chẵn ~99,47%; nhiều loại và KPI >100%; thay giờ/định mức; đầu vào sai; khấu trừ 2.000→1.700 và sửa/xóa; Units âm; gợi ý và sai số floating point; làm tròn 30 phút; múi giờ; trừ nghỉ; ca qua ngày có ngày rõ ràng; check-out/nghỉ sai; CRUD/store RAM; khởi tạo store mới; persistence cấu hình; cấu hình hỏng; component nhập liệu và chống nhấn trùng; chuyển KPI sang giờ công xác minh; xác thực/timeouts/offline của API.
 

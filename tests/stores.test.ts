@@ -1,6 +1,7 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useKpiStore } from "../src/stores/kpiStore";
 import { useSettingsStore } from "../src/stores/settingsStore";
+import { useAttendanceStore } from "../src/stores/attendanceStore";
 import { readSettings } from "../src/services/storage";
 import { DEFAULT_SETTINGS } from "../src/constants/kpi";
 beforeEach(async () => {
@@ -43,4 +44,41 @@ test("settings hỏng không bị tự ghi đè", async () => {
   await AsyncStorage.setItem("my-kpi-settings-v1", "bad-json");
   await expect(readSettings()).rejects.toThrow();
   expect(await AsyncStorage.getItem("my-kpi-settings-v1")).toBe("bad-json");
+});
+test("đổi tháng gặp lỗi mạng không hiển thị dữ liệu tháng cũ dưới tháng mới", async () => {
+  useSettingsStore.setState({
+    settings: {
+      ...DEFAULT_SETTINGS,
+      apiUrl: "https://script.google.com/macros/s/test/exec",
+    },
+    token: "unit-test-only-token",
+  });
+  useAttendanceStore.getState().clear();
+  useAttendanceStore.setState({
+    month: "2026-01",
+    loaded: true,
+    history: [
+      {
+        date: "2026-01-02",
+        checkIn: null,
+        checkOut: null,
+        breakMinutes: 60,
+        workingHours: null,
+        status: "Đi làm",
+        updatedAt: "",
+      },
+    ],
+  });
+  const fetcher = jest
+    .spyOn(global, "fetch")
+    .mockRejectedValue(new TypeError("offline"));
+  try {
+    await useAttendanceStore.getState().refresh("2026-02");
+    expect(useAttendanceStore.getState().month).toBe("2026-02");
+    expect(useAttendanceStore.getState().history).toEqual([]);
+    expect(useAttendanceStore.getState().loaded).toBe(false);
+    expect(useAttendanceStore.getState().error).not.toBe("");
+  } finally {
+    fetcher.mockRestore();
+  }
 });

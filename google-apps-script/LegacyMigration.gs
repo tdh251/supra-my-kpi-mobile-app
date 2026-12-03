@@ -21,14 +21,15 @@ function migrateLegacyOvernight() {
     if (!start || !end) mkError_('DATA', 'Ca phải có đủ giờ vào/ra.');
     const checkIn = mkStamp_(day + 'T' + start + ':00+07:00'), checkOut = mkStamp_(endDay + 'T' + end + ':00+07:00');
     const hours = mkHours_(checkIn, checkOut, rest), now = new Date();
-    if (cfg.sheet.getRange(row, 6, 1, 2).getFormulas()[0].some(Boolean) || cfg.sheet.getRange(row, 9).getFormula()) mkError_('FORMULA', 'Ô có công thức. Không ghi đè.');
+    if (cfg.sheet.getRange(row, 4, 1, 4).getFormulas()[0].some(Boolean) || cfg.sheet.getRange(row, 9).getFormula()) mkError_('FORMULA', 'Ô có công thức. Không ghi đè.');
     const metadata = { checkIn: checkIn, checkOut: checkOut, breakMinutes: rest, updatedAt: now.toISOString(), requestId: Utilities.getUuid() };
     const note = cfg.sheet.getRange(row, 2).getNote(), idx = note.lastIndexOf(MK_NOTE_MARKER);
     cfg.sheet.getRange(row, 2).setNote((idx >= 0 ? note.slice(0, idx) : note) + MK_NOTE_MARKER + JSON.stringify(metadata));
     const settings = cfg.sheet.getParent().getSheetByName('Cau_hinh');
     const configured = settings ? Number(settings.getRange('B5').getValue()) : 8;
     const base = Number.isFinite(configured) && configured > 0 ? configured : 8;
-    cfg.sheet.getRange(row, 6, 1, 2).setValues([[Math.max(0, hours - base) / 24, hours / 24]]);
+    const fraction = stamp => (Number(Utilities.formatDate(new Date(stamp), MK_TZ, 'HH')) * 60 + Number(Utilities.formatDate(new Date(stamp), MK_TZ, 'mm'))) / 1440;
+    cfg.sheet.getRange(row, 4, 1, 4).setValues([[fraction(checkIn), fraction(checkOut), Math.max(0, hours - base) / 24, hours / 24]]);
     cfg.sheet.getRange(row, 9).setValue(now);
     SpreadsheetApp.flush();
     return { date: day, checkIn: checkIn, checkOut: checkOut, breakMinutes: rest, workingHours: hours };

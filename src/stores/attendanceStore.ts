@@ -59,7 +59,12 @@ export const useAttendanceStore = create<State>((set, get) => ({
   refresh: async (month = get().month) => {
     if (get().busy) return;
     const run = generation;
-    set({ busy: true, error: "", month });
+    set({
+      busy: true,
+      error: "",
+      month,
+      ...(month !== get().month ? { history: [], loaded: false } : {}),
+    });
     try {
       const c = connection();
       const [current, rows] = await Promise.all([
