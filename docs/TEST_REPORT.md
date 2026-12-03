@@ -2,7 +2,9 @@
 
 Yêu cầu mới thay thế mọi khẳng định sản lượng chỉ ở RAM trong báo cáo lịch sử bên dưới. Đã chạy 66 test / 8 suite đạt, TypeScript và ESLint đạt. Kiểm thử bổ sung: khôi phục ba loại và giờ, ghi liên tiếp, reset, ngày mới khi mở/đóng, thêm sau 00:00, JSON hỏng, lỗi ghi và thử lại, lỗi đọc chặn hydration. Chuyển tab giữ state. Xem DAILY_STORAGE.md cho tiêu chí nghiệm thu mới.
 
-Force-stop, reboot, Android giải phóng tiến trình chưa thử trên thiết bị thật. Không đồng nhất mô phỏng tái tạo state với nghiệm thu Android. Đang build APK mới; kết quả được cập nhật khi hoàn tất.
+Force-stop, reboot, Android giải phóng tiến trình chưa thử trên thiết bị thật. Không đồng nhất mô phỏng tái tạo state với nghiệm thu Android.
+
+APK hỗ trợ lưu theo ngày đã build thành công (Gradle 2 phút 5 giây, 682 task), tại `artifacts/My-KPI-1.0.0.apk`. SHA256: `a7a38bb6aa8a51d867eb3cd55afb4aaa922f19d866c0cd8b6e976944977c1b4e`. Mã nguồn tương ứng cập nhật `c0d66c5`. Kiểm tra UI Chrome đạt, bao gồm reload giữ sản lượng cùng ngày, CRUD, chuyển tab, theme, offline và màn hình nhỏ. TypeScript/ESLint đạt; 66/66 test đạt. APK cài thử ký debug; chưa cài/chạy trên Android thật.
 
 # Báo cáo kiểm thử — 03/12/2026
 
