@@ -154,7 +154,7 @@ export function ProductionSheet({
           Thêm sản lượng
         </Button>
         <Text style={styles.footer}>
-          Dữ liệu chỉ tồn tại trong phiên sử dụng hiện tại.
+          Sản lượng hôm nay được tự động lưu trên thiết bị.
         </Text>
       </Sheet>
       <Sheet
@@ -206,7 +206,7 @@ export function ProductionSheet({
         <Button mode="contained" icon={(p) => <Check {...p} />} onPress={save}>
           Xác nhận
         </Button>
-        <Text style={styles.footer}>My KPI · Dữ liệu tạm thời</Text>
+        <Text style={styles.footer}>My KPI · Tự động lưu theo ngày</Text>
       </Sheet>
       <Confirm
         visible={!!deleting}

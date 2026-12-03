@@ -1,7 +1,12 @@
 import React, { useEffect, useState } from "react";
 import { AppState, useColorScheme, View } from "react-native";
 import { Stack } from "expo-router";
-import { ActivityIndicator, PaperProvider, Text } from "react-native-paper";
+import {
+  ActivityIndicator,
+  Button,
+  PaperProvider,
+  Text,
+} from "react-native-paper";
 import { StatusBar } from "expo-status-bar";
 import NetInfo from "@react-native-community/netinfo";
 import { SafeAreaProvider } from "react-native-safe-area-context";
@@ -9,12 +14,12 @@ import { useSettingsStore } from "../src/stores/settingsStore";
 import { useKpiStore } from "../src/stores/kpiStore";
 import { useAttendanceStore } from "../src/stores/attendanceStore";
 import { lightTheme, darkTheme } from "../src/theme";
-import { Confirm, NotificationProvider } from "../src/components/common";
+import { NotificationProvider } from "../src/components/common";
 import { dateKey } from "../src/utils/format";
 export default function RootLayout() {
   const system = useColorScheme();
   const { settings, ready, error, hydrate, token } = useSettingsStore();
-  const [newDay, setNewDay] = useState("");
+  const kpi = useKpiStore();
   const [offline, setOffline] = useState(false);
   const theme = (
     settings.theme === "system" ? system === "dark" : settings.theme === "dark"
@@ -32,30 +37,49 @@ export default function RootLayout() {
     [],
   );
   useEffect(() => {
-    if (ready && !useKpiStore.getState().hoursInitialized)
-      useKpiStore.getState().setHours(settings.defaultHours);
-  }, [ready, settings.defaultHours]);
+    if (ready) void useKpiStore.getState().hydrate();
+  }, [ready]);
   useEffect(() => {
     if (!ready) return;
     useAttendanceStore.getState().clear();
-    if (settings.apiUrl && token) void useAttendanceStore.getState().refresh();
-  }, [ready, settings.apiUrl, token]);
+    if (settings.apiUrl && token)
+      void useAttendanceStore.getState().refresh(dateKey().slice(0, 7));
+  }, [ready, settings.apiUrl, token, kpi.sessionDate]);
   useEffect(() => {
     const check = () => {
-      const today = dateKey();
-      if (today !== useKpiStore.getState().sessionDate) setNewDay(today);
+      if (useKpiStore.getState().ensureDay()) {
+        useAttendanceStore.getState().clear();
+        if (useSettingsStore.getState().token)
+          void useAttendanceStore.getState().refresh(dateKey().slice(0, 7));
+      }
     };
-    const timer = setInterval(check, 15000);
+    const timer = setInterval(check, 1000);
+    let midnight: ReturnType<typeof setTimeout>;
+    const schedule = () => {
+      const now = Date.now();
+      const offset = 7 * 3600000;
+      const next =
+        (Math.floor((now + offset) / 86400000) + 1) * 86400000 - offset;
+      midnight = setTimeout(
+        () => {
+          check();
+          schedule();
+        },
+        next - now + 5,
+      );
+    };
+    schedule();
     const sub = AppState.addEventListener("change", (s) => {
       if (s === "active") {
         check();
         if (useSettingsStore.getState().token)
-          void useAttendanceStore.getState().refresh();
+          void useAttendanceStore.getState().refresh(dateKey().slice(0, 7));
       }
     });
     check();
     return () => {
       clearInterval(timer);
+      clearTimeout(midnight);
       sub.remove();
     };
   }, []);
@@ -64,9 +88,17 @@ export default function RootLayout() {
       <PaperProvider theme={theme}>
         <NotificationProvider>
           <StatusBar style={theme.dark ? "light" : "dark"} />
-          {!ready ? (
+          {!ready || !kpi.ready ? (
             <View style={{ flex: 1, justifyContent: "center" }}>
               <ActivityIndicator />
+              {!!kpi.storageError && (
+                <>
+                  <Text>{kpi.storageError}</Text>
+                  <Button onPress={() => void kpi.hydrate()}>
+                    Thử tải lại
+                  </Button>
+                </>
+              )}
               <Text style={{ textAlign: "center" }}>Đang tải cấu hình…</Text>
             </View>
           ) : (
@@ -90,19 +122,22 @@ export default function RootLayout() {
                     {error}
                   </Text>
                 )}
-                <Stack screenOptions={{ headerShown: false }} />
+                {!!kpi.storageError && (
+                  <View>
+                    <Text
+                      accessibilityRole="alert"
+                      style={{ padding: 10, color: theme.colors.error }}
+                    >
+                      {kpi.storageError}
+                    </Text>
+                    <Button onPress={kpi.retrySave}>Thử lưu lại</Button>
+                  </View>
+                )}
+                <Stack
+                  key={kpi.sessionDate}
+                  screenOptions={{ headerShown: false }}
+                />
               </View>
-              <Confirm
-                visible={!!newDay}
-                title="Đã sang ngày mới"
-                message="Đặt lại sản lượng và giờ dự tính để bắt đầu ngày mới? Nếu chọn Hủy, số liệu vẫn thuộc phiên ngày cũ; ứng dụng sẽ nhắc lại."
-                onCancel={() => setNewDay("")}
-                onConfirm={() => {
-                  useKpiStore.getState().reset(newDay, settings.defaultHours);
-                  setNewDay("");
-                  if (token) void useAttendanceStore.getState().refresh();
-                }}
-              />
             </>
           )}
         </NotificationProvider>

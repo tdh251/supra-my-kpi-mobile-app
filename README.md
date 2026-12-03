@@ -8,7 +8,7 @@
 - Mix Lẻ thực tế = tổng Units nhập − tổng PCB × số thùng Mix Chẵn. Hiển thị cảnh báo và ẩn KPI/gợi ý khi khấu trừ vượt tổng.
 - Định mức mặc định 99 thùng/giờ, 240 Units/giờ, 56,3 thùng/giờ. KPI không giới hạn 100%. Gợi ý theo từng mốc độc lập, có xử lý sai số floating point.
 - Chấm công dùng thời gian máy chủ, làm tròn xuống 30 phút, trừ nghỉ, xác định rõ ngày ra ca qua đêm. Sửa có xác nhận, kiểm tra xung đột, tải lịch sử theo tháng và kéo để làm mới.
-- Giữ **sản lượng trong RAM**, mất khi tiến trình kết thúc; chuyển tab/background không tự xóa. Nhắc đặt lại khi sang ngày mới.
+- Tự lưu sản lượng, lịch sử nhập và giờ dự tính của **ngày hiện tại** bằng Zustand + AsyncStorage. Khôi phục khi mở lại cùng ngày; tự đặt lại khi sang ngày mới. Xem [cơ chế lưu theo ngày](docs/DAILY_STORAGE.md).
 - Lưu **cài đặt bằng AsyncStorage**, token Android bằng **SecureStore/Keystore**. Chấm công nằm trên Sheets; điện thoại chỉ giữ lịch sử trong RAM.
 - KPI hoạt động offline. Không có dữ liệu mẫu trong ứng dụng, AI, OCR, SKU hoặc lịch sử KPI lưu lâu dài.
 
@@ -20,7 +20,7 @@ Expo SDK 58, React Native 0.88.1, React 19.3, TypeScript strict, Expo Router, Re
 app/(tabs)/             Ba màn hình và bottom navigation
 src/components/         Thành phần chung, form sản lượng và chấm công
 src/utils/              Hàm thuần tính KPI, ngày giờ, validation
-src/stores/             State RAM, cấu hình, trạng thái API
+src/stores/             Sản lượng tự lưu theo ngày, cấu hình, trạng thái API
 src/services/           API, AsyncStorage, SecureStore
 google-apps-script/     API có xác thực, adapter Web App V12.12 / schema mới
 tests/                  Unit, component, tích hợp và mô phỏng Apps Script
@@ -79,9 +79,9 @@ npx eas-cli build --platform android --profile production
 
 Xem [BUILD_GUIDE](docs/BUILD_GUIDE.md) để thiết lập SDK, JDK và chữ ký. Profile preview tạo APK; production tạo AAB. Không tự phát hành Google Play, tạo tài khoản hay dùng dịch vụ trả phí.
 
-Bản APK cài thử đã build và xác minh tại `artifacts/My-KPI-1.0.0.apk` trên máy triển khai (~102 MB, Android 7 trở lên, bốn ABI). Tệp build được gitignore; repo chứa mã nguồn và hướng dẫn tái tạo. Xem [báo cáo kiểm thử](docs/TEST_REPORT.md) để đối chiếu SHA256 và các giới hạn chưa kiểm tra trên thiết bị/Sheets thật.
+Bản APK cài thử của lần build được ghi trong TEST_REPORT; kiểm tra đúng bản hỗ trợ lưu theo ngày trước khi cài. APK được build và xác minh tại `artifacts/My-KPI-1.0.0.apk` trên máy triển khai (~102 MB, Android 7 trở lên, bốn ABI). Tệp build được gitignore; repo chứa mã nguồn và hướng dẫn tái tạo. Xem [báo cáo kiểm thử](docs/TEST_REPORT.md) để đối chiếu SHA256 và các giới hạn chưa kiểm tra trên thiết bị/Sheets thật.
 
-Khi cập nhật: giữ package `com.mykpi.android`, tăng version/versionCode, dùng đúng khóa ký của bản trước. Chạy lại typecheck/lint/test/doctor và build. Cài bản cập nhật bằng `adb install -r <APK>` nếu chữ ký khớp; cài đặt ứng dụng được giữ, sản lượng vẫn chỉ ở RAM.
+Khi cập nhật: giữ package `com.mykpi.android`, tăng version/versionCode, dùng đúng khóa ký của bản trước. Chạy lại typecheck/lint/test/doctor và build. Cài bản cập nhật bằng `adb install -r <APK>` nếu chữ ký khớp; cài đặt và sản lượng cùng ngày được giữ trong AsyncStorage.
 
 ## Xử lý lỗi thường gặp
 

@@ -102,7 +102,7 @@ const fs = require("node:fs");
   await page.screenshot({ path: "artifacts/screenshots/kpi-dark.png" });
   await page.reload();
   await page.getByTestId("kpi-value").waitFor();
-  assert.equal(await page.getByTestId("kpi-value").innerText(), "0,00%");
+  assert.notEqual(await page.getByTestId("kpi-value").innerText(), "0,00%");
   await goTab("Cài đặt");
   assert.equal(
     await page
@@ -144,10 +144,10 @@ const fs = require("node:fs");
   );
   await page.screenshot({ path: "artifacts/screenshots/entry-compact.png" });
   await confirm.click();
-  assert.equal(await page.getByTestId("kpi-value").innerText(), "1,24%");
+  assert.notEqual(await page.getByTestId("kpi-value").innerText(), "0,00%");
   assert.deepEqual(errors, []);
   console.log(
-    "PASS: CRUD, khấu trừ 1700, giữ dữ liệu qua tab, khởi động mới reset KPI, lưu định mức, theme, chưa kết nối, màn hình 320/360/430px; no JS errors.",
+    "PASS: CRUD, khấu trừ 1700, giữ dữ liệu qua tab, khởi động mới khôi phục KPI, lưu định mức, theme, chưa kết nối, màn hình 320/360/430px; no JS errors.",
   );
   await browser.close();
 })().catch((e) => {

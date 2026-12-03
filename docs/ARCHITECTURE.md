@@ -8,11 +8,11 @@ Zustand có ba store riêng:
 
 | Store | Dữ liệu | Lưu trữ |
 |---|---|---|
-| kpiStore | Phiên ngày, ba danh sách sản lượng, giờ hôm nay | Chỉ RAM, không persist |
+| kpiStore | Ngày hiện tại, ba danh sách sản lượng, giờ dự tính | AsyncStorage, duy nhất một snapshot DailyKpiData |
 | settingsStore | Định mức, giờ mặc định, theme, mốc, URL | AsyncStorage; token SecureStore |
 | attendanceStore | Ngày hiện tại, ca đang mở, tháng và lịch sử tải | Chỉ RAM |
 
-Hydrate cài đặt trước khi mở tab. Giờ mặc định chỉ áp dụng lúc khởi tạo/đặt lại phiên, không tự đổi giờ dự tính đang dùng. Kiểm tra ngày lúc foreground và mỗi 15 giây. Khi ngày đổi, người dùng xác nhận trước khi xóa sản lượng; phiên cũ được ghi rõ ngày nếu chưa đồng ý.
+Hydrate Settings trước, sau đó khôi phục snapshot KPI đúng ngày trước khi mở tab. Ghi tuần tự mọi thay đổi qua một hàng đợi. Tự thay dữ liệu ngày cũ bằng ngày mới khi khởi động, foreground, focus KPI, trước thao tác và nửa đêm Việt Nam; dùng giờ mặc định từ Settings và tải lại chấm công. Xem DAILY_STORAGE.md.
 
 Chỉ sử dụng giờ công khi ngày trùng phiên, check-in/out hợp lệ, giờ sau nghỉ >0 và dữ liệu vừa được xác minh. Khi tải lỗi, app dùng giờ dự tính và ghi rõ nguồn. Thay định mức/giờ công tính lại kết quả qua hook `useKpi`.
 

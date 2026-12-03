@@ -1,14 +1,19 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { useKpiStore } from "../src/stores/kpiStore";
+import {
+  flushKpiWrites,
+  DAILY_KPI_KEY,
+  useKpiStore,
+} from "../src/stores/kpiStore";
 import { useSettingsStore } from "../src/stores/settingsStore";
 import { useAttendanceStore } from "../src/stores/attendanceStore";
 import { readSettings } from "../src/services/storage";
 import { DEFAULT_SETTINGS } from "../src/constants/kpi";
 beforeEach(async () => {
+  await flushKpiWrites();
   await AsyncStorage.clear();
   useKpiStore.getState().reset("2026-12-03", 8);
 });
-test("CRUD ba loại chỉ ở RAM, không gọi AsyncStorage", () => {
+test("CRUD ba loại tự lưu vào AsyncStorage", async () => {
   const store = useKpiStore.getState();
   jest.mocked(AsyncStorage.setItem).mockClear();
   store.save("even", { boxes: 100 });
@@ -19,13 +24,19 @@ test("CRUD ba loại chỉ ở RAM, không gọi AsyncStorage", () => {
   expect(useKpiStore.getState().mixEven[0]!.pcb).toBe(6);
   store.remove("mixEven", id);
   expect(useKpiStore.getState().mixEven).toHaveLength(0);
-  expect(AsyncStorage.setItem).not.toHaveBeenCalled();
+  await flushKpiWrites();
+  expect(
+    JSON.parse((await AsyncStorage.getItem(DAILY_KPI_KEY))!).evenEntries,
+  ).toHaveLength(1);
   expect(useKpiStore.getState().even).toHaveLength(1);
   store.reset("2026-12-04", 9);
   expect(useKpiStore.getState().even).toHaveLength(0);
 });
-test("store mới khởi tạo không có sản lượng", () => {
+test("khôi phục sản lượng cùng ngày", async () => {
   useKpiStore.getState().save("even", { boxes: 99 });
+  await flushKpiWrites();
+  await useKpiStore.getState().hydrate();
+  expect(useKpiStore.getState().even).toHaveLength(1);
   jest.isolateModules(() => {
     const fresh = jest.requireActual("../src/stores/kpiStore").useKpiStore;
     expect(fresh.getState().even).toHaveLength(0);

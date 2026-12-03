@@ -1,3 +1,7 @@
+# Yêu cầu lưu trữ hiện tại
+
+Bản build mới dùng Zustand + AsyncStorage, tự khôi phục sản lượng cùng ngày. Khi nghiệm thu cần cài APK mới, không dùng APK RAM của commit 423cf16. Cách build bên dưới giữ nguyên; xem TEST_REPORT cho kết quả và SHA256 tương ứng.
+
 # Build Android
 
 Package `com.mykpi.android`, phiên bản 1.0.0 / versionCode 1. Expo SDK 58 cài bộ React Native 0.88.1, React 19.3.0. Không thay riêng phiên bản native mà bỏ qua kiểm tra tương thích SDK.

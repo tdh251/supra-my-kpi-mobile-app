@@ -1,4 +1,5 @@
-import React, { useState } from "react";
+import { useFocusEffect } from "expo-router";
+import React, { useState, useCallback } from "react";
 import { StyleSheet, View } from "react-native";
 import {
   IconButton,
@@ -41,6 +42,11 @@ const icons = { even: Box, mixOdd: Layers, mixEven: Blocks };
 export default function KpiScreen() {
   const t = useTheme();
   const store = useKpiStore();
+  useFocusEffect(
+    useCallback(() => {
+      useKpiStore.getState().ensureDay();
+    }, []),
+  );
   const { settings } = useSettingsStore();
   const [hours, setHours] = useState<string | null>(null);
   const parsedHours = hours === null ? undefined : parseDecimal(hours);
