@@ -7,6 +7,7 @@
 - Thêm, sửa, xóa Chẵn, Mix Lẻ, Mix Chẵn; cập nhật KPI và đóng góp từng loại ngay khi thay đổi.
 - Mix Lẻ thực tế = tổng Units nhập − tổng PCB × số thùng Mix Chẵn. Hiển thị cảnh báo và ẩn KPI/gợi ý khi khấu trừ vượt tổng.
 - Định mức mặc định 99 thùng/giờ, 240 Units/giờ, 56,3 thùng/giờ. KPI không giới hạn 100%. Gợi ý theo từng mốc độc lập, có xử lý sai số floating point.
+- Mốc KPI mặc định: 80%, 100%, 110%, 130%, 150%, 180%, 210%. Bộ mặc định cũ được cập nhật khi mở lại; bộ mốc tự chỉnh được giữ nguyên.
 - Chấm công dùng thời gian máy chủ, làm tròn xuống 30 phút, trừ nghỉ, xác định rõ ngày ra ca qua đêm. Sửa có xác nhận, kiểm tra xung đột, tải lịch sử theo tháng và kéo để làm mới.
 - Tự lưu sản lượng, lịch sử nhập và giờ dự tính của **ngày hiện tại** bằng Zustand + AsyncStorage. Khôi phục khi mở lại cùng ngày; tự đặt lại khi sang ngày mới. Xem [cơ chế lưu theo ngày](docs/DAILY_STORAGE.md).
 - Lưu **cài đặt bằng AsyncStorage**, token Android bằng **SecureStore/Keystore**. Chấm công nằm trên Sheets; điện thoại chỉ giữ lịch sử trong RAM.

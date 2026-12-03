@@ -1,5 +1,5 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { DEFAULT_SETTINGS } from "../constants/kpi";
+import { DEFAULT_KPI_TARGETS, DEFAULT_SETTINGS } from "../constants/kpi";
 import { Settings } from "../types";
 import { positive, validApiUrl, validBreak } from "../utils/validation";
 const KEY = "my-kpi-settings-v1";
@@ -34,6 +34,14 @@ export async function readSettings(): Promise<Settings> {
     throw new Error(
       "Cấu hình đã lưu không hợp lệ. Đang dùng mặc định; bản cũ chưa bị ghi đè.",
     );
+  const previousDefaults = [80, 90, 100, 110, 120, 130, 140, 150];
+  if (
+    s.targets.length === previousDefaults.length &&
+    s.targets.every((value, i) => value === previousDefaults[i])
+  ) {
+    s.targets = [...DEFAULT_KPI_TARGETS];
+    await writeSettings(s);
+  }
   return s;
 }
 export async function writeSettings(s: Settings) {

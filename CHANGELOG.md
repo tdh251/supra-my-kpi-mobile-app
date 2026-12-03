@@ -1,3 +1,8 @@
+## Cập nhật mốc KPI mặc định
+
+- Bộ mốc mới: 80%, 100%, 110%, 130%, 150%, 180%, 210%.
+- Tự cập nhật bộ mặc định cũ khi tải Settings; giữ bộ mốc tự chỉnh.
+
 ## Cập nhật lưu theo ngày
 
 - Zustand + AsyncStorage tự lưu và khôi phục sản lượng/giờ trong ngày; tự đặt lại khi đổi ngày.

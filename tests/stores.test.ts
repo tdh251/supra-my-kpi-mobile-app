@@ -8,6 +8,25 @@ import { useSettingsStore } from "../src/stores/settingsStore";
 import { useAttendanceStore } from "../src/stores/attendanceStore";
 import { readSettings } from "../src/services/storage";
 import { DEFAULT_SETTINGS } from "../src/constants/kpi";
+test("cập nhật mốc mặc định cũ khi mở lại", async () => {
+  await AsyncStorage.setItem(
+    "my-kpi-settings-v1",
+    JSON.stringify({
+      ...DEFAULT_SETTINGS,
+      targets: [80, 90, 100, 110, 120, 130, 140, 150],
+    }),
+  );
+  expect((await readSettings()).targets).toEqual([
+    80, 100, 110, 130, 150, 180, 210,
+  ]);
+});
+test("giữ nguyên mốc người dùng tự chỉnh", async () => {
+  await AsyncStorage.setItem(
+    "my-kpi-settings-v1",
+    JSON.stringify({ ...DEFAULT_SETTINGS, targets: [85, 105, 175] }),
+  );
+  expect((await readSettings()).targets).toEqual([85, 105, 175]);
+});
 beforeEach(async () => {
   await flushKpiWrites();
   await AsyncStorage.clear();

@@ -1,5 +1,7 @@
 # Công thức KPI
 
+Mốc mặc định: **80%, 100%, 110%, 130%, 150%, 180%, 210%**. Khi nâng cấp, chỉ thay bộ mốc trùng hoàn toàn bộ mặc định cũ; giữ nguyên bộ mốc tự chỉnh.
+
 Định mức mặc định Chẵn = 99 thùng/giờ; Mix Lẻ = 240 Units/giờ; Mix Chẵn = 56,3 thùng/giờ. Định mức sử dụng thực tế lấy từ Cài đặt.
 
 ```text

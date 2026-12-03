@@ -1,3 +1,7 @@
+# Cập nhật mốc KPI mặc định
+
+Đã đổi mốc thành 80%, 100%, 110%, 130%, 150%, 180%, 210%. TypeScript và ESLint đạt; 68/68 test, 8/8 suite đạt, gồm kiểm tra nâng cấp bộ mặc định cũ và giữ bộ mốc tự chỉnh. Kết quả build APK mới được ghi bổ sung khi hoàn tất.
+
 # Cập nhật nghiệm thu lưu theo ngày
 
 Yêu cầu mới thay thế mọi khẳng định sản lượng chỉ ở RAM trong báo cáo lịch sử bên dưới. Đã chạy 66 test / 8 suite đạt, TypeScript và ESLint đạt. Kiểm thử bổ sung: khôi phục ba loại và giờ, ghi liên tiếp, reset, ngày mới khi mở/đóng, thêm sau 00:00, JSON hỏng, lỗi ghi và thử lại, lỗi đọc chặn hydration. Chuyển tab giữ state. Xem DAILY_STORAGE.md cho tiêu chí nghiệm thu mới.
