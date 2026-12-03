@@ -25,7 +25,10 @@ function migrateLegacyOvernight() {
     const metadata = { checkIn: checkIn, checkOut: checkOut, breakMinutes: rest, updatedAt: now.toISOString(), requestId: Utilities.getUuid() };
     const note = cfg.sheet.getRange(row, 2).getNote(), idx = note.lastIndexOf(MK_NOTE_MARKER);
     cfg.sheet.getRange(row, 2).setNote((idx >= 0 ? note.slice(0, idx) : note) + MK_NOTE_MARKER + JSON.stringify(metadata));
-    cfg.sheet.getRange(row, 7).setValue(hours / 24);
+    const settings = cfg.sheet.getParent().getSheetByName('Cau_hinh');
+    const configured = settings ? Number(settings.getRange('B5').getValue()) : 8;
+    const base = Number.isFinite(configured) && configured > 0 ? configured : 8;
+    cfg.sheet.getRange(row, 6, 1, 2).setValues([[Math.max(0, hours - base) / 24, hours / 24]]);
     cfg.sheet.getRange(row, 9).setValue(now);
     SpreadsheetApp.flush();
     return { date: day, checkIn: checkIn, checkOut: checkOut, breakMinutes: rest, workingHours: hours };

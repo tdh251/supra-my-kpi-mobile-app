@@ -54,7 +54,8 @@ function mkRead_(cfg) {
       status = String(r[2]); updatedAt = mkUpdated_(r[8]);
       const isRest = ['Nghỉ', 'Nghỉ phép', 'Nghỉ lễ'].includes(status);
       const start = isRest ? null : mkClock_(r[3]), end = isRest ? null : mkClock_(r[4]);
-      const metadata = mkMetadata_(notes[index][0], updatedAt);
+      const metadata = isRest ? null : mkMetadata_(notes[index][0], updatedAt);
+      if (metadata && ((metadata.checkIn ? mkClock_(new Date(metadata.checkIn)) : null) !== start || (metadata.checkOut ? mkClock_(new Date(metadata.checkOut)) : null) !== end || (metadata.checkIn && mkDay_(new Date(metadata.checkIn)) !== date))) mkError_('CONFLICT', 'Giờ trên Sheet khác metadata Android ở ngày ' + date + '. Kiểm tra và xác nhận lại ngày kết thúc ca trước khi sửa.');
       checkIn = metadata ? metadata.checkIn : start ? mkStamp_(date + 'T' + start + ':00+07:00') : null;
       checkOut = metadata ? metadata.checkOut : end ? mkStamp_(date + 'T' + end + ':00+07:00') : null;
       rest = metadata ? metadata.breakMinutes : 60;
