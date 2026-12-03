@@ -1,3 +1,5 @@
+import { useShallow } from "zustand/react/shallow";
+import { MotionProvider, useMotionSettings } from "../src/motion/settings";
 import React, { useEffect, useState } from "react";
 import { AppState, useColorScheme, View } from "react-native";
 import { Stack } from "expo-router";
@@ -17,9 +19,25 @@ import { lightTheme, darkTheme } from "../src/theme";
 import { NotificationProvider } from "../src/components/common";
 import { dateKey } from "../src/utils/format";
 export default function RootLayout() {
+  return (
+    <MotionProvider>
+      <AppLayout />
+    </MotionProvider>
+  );
+}
+function AppLayout() {
+  const { reduced } = useMotionSettings();
   const system = useColorScheme();
   const { settings, ready, error, hydrate, token } = useSettingsStore();
-  const kpi = useKpiStore();
+  const kpi = useKpiStore(
+    useShallow((s) => ({
+      ready: s.ready,
+      sessionDate: s.sessionDate,
+      storageError: s.storageError,
+      hydrate: s.hydrate,
+      retrySave: s.retrySave,
+    })),
+  );
   const [offline, setOffline] = useState(false);
   const theme = (
     settings.theme === "system" ? system === "dark" : settings.theme === "dark"
@@ -85,7 +103,12 @@ export default function RootLayout() {
   }, []);
   return (
     <SafeAreaProvider>
-      <PaperProvider theme={theme}>
+      <PaperProvider
+        theme={{
+          ...theme,
+          animation: { ...theme.animation, scale: reduced ? 0 : 1 },
+        }}
+      >
         <NotificationProvider>
           <StatusBar style={theme.dark ? "light" : "dark"} />
           {!ready || !kpi.ready ? (

@@ -15,6 +15,8 @@ export function validateSettings(s: Settings): boolean {
     validBreak(s.breakMinutes) &&
     typeof s.useActualHours === "boolean" &&
     ["system", "light", "dark"].includes(s.theme) &&
+    (s.motion === undefined ||
+      ["system", "full", "reduced"].includes(s.motion)) &&
     Array.isArray(s.targets) &&
     s.targets.length <= 30 &&
     s.targets.every((n) => positive(n) && n <= 10000) &&
@@ -34,6 +36,7 @@ export async function readSettings(): Promise<Settings> {
     throw new Error(
       "Cấu hình đã lưu không hợp lệ. Đang dùng mặc định; bản cũ chưa bị ghi đè.",
     );
+  s.motion ??= "system";
   const previousDefaults = [80, 90, 100, 110, 120, 130, 140, 150];
   if (
     s.targets.length === previousDefaults.length &&

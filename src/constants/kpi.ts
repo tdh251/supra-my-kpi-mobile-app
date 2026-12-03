@@ -13,6 +13,7 @@ export const DEFAULT_SETTINGS: Settings = {
   useActualHours: true,
   targets: [...DEFAULT_KPI_TARGETS],
   theme: "system",
+  motion: "system",
   apiUrl: "",
 };
 export const CATEGORY = {

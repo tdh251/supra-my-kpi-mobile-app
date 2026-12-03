@@ -1,5 +1,15 @@
 # Kiến trúc
 
+## Lớp motion 1.1.0
+
+`src/motion` tách khỏi engine và store sản lượng. Reanimated Shared Values điều khiển text native qua animatedProps, SVG strokeDashoffset, màu, opacity và transform. Counter bắt đầu từ giá trị đang hiển thị, không từ 0 khi khôi phục; defaultValue của TextInput được giữ cố định để tránh React Native đẩy số đích trước animation. Các giá trị thật được cập nhật theo luồng cũ.
+
+MotionProvider đọc lựa chọn Settings và AccessibilityInfo; OS Reduce Motion luôn có quyền ưu tiên. Trường motion tùy chọn được chuẩn hóa về system khi đọc Settings cũ; các khóa AsyncStorage, DailyKpiData schemaVersion 1 và SecureStore giữ nguyên.
+
+Root dùng subscription hẹp qua useShallow. Đồng hồ nằm trong LiveClock riêng nên mỗi tick không render lại cả màn Chấm công. Bảng chỉ animate ô cần thêm khi đo được ô đang trong viewport. Haptic có giới hạn tần suất và chỉ gọi theo sự kiện, không theo frame. Modal dùng đúng một lớp motion; kéo đóng chỉ nhận gesture ở handle để không tranh cuộn form.
+
+Chi tiết và giới hạn đo đạc: MOTION_DESIGN.md.
+
 Expo Router tổ chức ba tab. PaperProvider cung cấp Material Design 3 và theme, SafeAreaProvider bảo vệ phần nội dung sát mép màn hình. Component chung quản lý form modal có cuộn, bàn phím, snackbar và xác nhận.
 
 `utils/kpi.ts` là engine thuần: tổng hợp từ bản ghi gốc, kiểm tra dữ liệu, tính giờ định mức, KPI, đóng góp và gợi ý. Không phụ thuộc React hoặc storage. `utils/attendance.ts` tính chênh lệch timestamp đầy đủ; múi giờ cố định UTC+07, không suy đoán ngày ca qua đêm.

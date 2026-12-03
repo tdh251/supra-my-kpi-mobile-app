@@ -1,7 +1,27 @@
-import React, { createContext, useContext, useState } from "react";
+import Animated, {
+  cancelAnimation,
+  runOnJS,
+  useAnimatedStyle,
+  useSharedValue,
+  withSpring,
+  withTiming,
+} from "react-native-reanimated";
+import { useMotionSettings } from "../motion/settings";
+import { MOTION, spring } from "../motion/tokens";
+import React, {
+  createContext,
+  useContext,
+  useState,
+  useEffect,
+  useRef,
+  useMemo,
+  useCallback,
+} from "react";
 import {
   KeyboardAvoidingView,
   Modal,
+  PanResponder,
+  Pressable,
   Platform,
   ScrollView,
   StyleSheet,
@@ -70,7 +90,7 @@ export function Header({
   action,
 }: {
   title: string;
-  subtitle: string;
+  subtitle: React.ReactNode;
   icon: LucideIcon;
   action?: React.ReactNode;
 }) {
@@ -97,16 +117,26 @@ export function Panel({
   style,
 }: React.PropsWithChildren<{ style?: StyleProp<ViewStyle> }>) {
   const t = useTheme();
+  const { reduced } = useMotionSettings();
+  const color = useSharedValue(t.colors.surface);
+  useEffect(() => {
+    color.value = reduced
+      ? t.colors.surface
+      : withTiming(t.colors.surface, { duration: MOTION.normal });
+    return () => cancelAnimation(color);
+  }, [t.colors.surface, reduced, color]);
+  const surface = useAnimatedStyle(() => ({ backgroundColor: color.value }));
   return (
-    <View
+    <Animated.View
       style={[
         styles.panel,
         { backgroundColor: t.colors.surface, borderColor: t.colors.outline },
+        surface,
         style,
       ]}
     >
       {children}
-    </View>
+    </Animated.View>
   );
 }
 export function Section({ title, aside }: { title: string; aside?: string }) {
@@ -129,22 +159,96 @@ export function Sheet({
   title,
   onClose,
   children,
+  variant = "sheet",
 }: React.PropsWithChildren<{
   visible: boolean;
   title: string;
   onClose: () => void;
+  variant?: "sheet" | "dialog";
 }>) {
   const t = useTheme();
+  const { reduced } = useMotionSettings();
+  const [present, setPresent] = useState(visible);
+  const wanted = useRef(visible);
+  const progress = useSharedValue(0);
+  const finish = useCallback(() => {
+    if (!wanted.current) setPresent(false);
+  }, []);
+  useEffect(() => {
+    wanted.current = visible;
+    cancelAnimation(progress);
+    if (visible) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- Keep the native Modal mounted through its closing animation.
+      setPresent(true);
+      progress.value = reduced ? 1 : withSpring(1, spring);
+    } else
+      progress.value = withTiming(
+        0,
+        { duration: reduced ? 0 : MOTION.fast },
+        (done) => {
+          if (done) runOnJS(finish)();
+        },
+      );
+    return () => cancelAnimation(progress);
+  }, [visible, reduced, progress, finish]);
+  const backdrop = useAnimatedStyle(() => ({ opacity: progress.value }));
+  const panel = useAnimatedStyle(() => ({
+    opacity: progress.value,
+    transform: reduced
+      ? []
+      : variant === "dialog"
+        ? [{ scale: 0.97 + 0.03 * progress.value }]
+        : [{ translateY: (1 - progress.value) * 100 }],
+  }));
+  const drag = useMemo(
+    () =>
+      PanResponder.create({
+        onMoveShouldSetPanResponder: (_e, g) =>
+          !reduced && g.dy > 5 && Math.abs(g.dy) > Math.abs(g.dx),
+        onPanResponderMove: (_e, g) => {
+          progress.set(1 - Math.min(1, Math.max(0, g.dy) / 300));
+        },
+        onPanResponderRelease: (_e, g) => {
+          if (g.dy > 70 || g.vy > 0.8) onClose();
+          else progress.set(withSpring(1, spring));
+        },
+        onPanResponderTerminate: () => {
+          progress.set(withSpring(1, spring));
+        },
+      }),
+    [reduced, progress, onClose],
+  );
   return (
     <Modal
-      visible={visible}
+      visible={present}
       transparent
-      animationType="slide"
+      animationType="none"
       onRequestClose={onClose}
     >
-      <KeyboardAvoidingView style={styles.overlay} behavior="padding">
-        <View style={[styles.sheet, { backgroundColor: t.colors.surface }]}>
-          <View style={styles.handle} />
+      <KeyboardAvoidingView
+        style={[styles.overlay, { backgroundColor: "transparent" }]}
+        behavior="padding"
+      >
+        <Animated.View
+          style={[
+            StyleSheet.absoluteFill,
+            { backgroundColor: "#02061788" },
+            backdrop,
+          ]}
+        >
+          <Pressable
+            accessibilityLabel="Đóng nền hộp thoại"
+            style={{ flex: 1 }}
+            onPress={onClose}
+          />
+        </Animated.View>
+        <Animated.View
+          pointerEvents={visible ? "auto" : "none"}
+          style={[styles.sheet, { backgroundColor: t.colors.surface }, panel]}
+        >
+          <View {...drag.panHandlers} style={{ paddingVertical: 8 }}>
+            <View style={styles.handle} />
+          </View>
           <View style={styles.row}>
             <Text variant="titleLarge" style={{ flex: 1, fontWeight: "700" }}>
               {title}
@@ -161,11 +265,12 @@ export function Sheet({
           >
             {children}
           </ScrollView>
-        </View>
+        </Animated.View>
       </KeyboardAvoidingView>
     </Modal>
   );
 }
+
 export function Confirm({
   visible,
   title,
@@ -182,7 +287,7 @@ export function Confirm({
   confirmLabel?: string;
 }) {
   return (
-    <Sheet visible={visible} title={title} onClose={onCancel}>
+    <Sheet visible={visible} title={title} onClose={onCancel} variant="dialog">
       <Text>{message}</Text>
       <View style={[styles.row, { justifyContent: "flex-end" }]}>
         <Button onPress={onCancel}>Hủy</Button>

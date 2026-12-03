@@ -8,11 +8,20 @@ const fs = require("node:fs");
   page.on("pageerror", (e) => errors.push(e.message));
   await page.goto("http://127.0.0.1:8087");
   await page.getByTestId("kpi-value").waitFor();
+  const readKpi = async () => {
+    await page.waitForTimeout(550);
+    const el = page.getByTestId("kpi-value");
+    return await el.evaluate((e) =>
+      e instanceof HTMLInputElement ? e.value : e.textContent,
+    );
+  };
   const goTab = async (name) => {
     await page.getByRole("tab", { name, exact: true }).click();
     const route =
       name === "KPI" ? "/" : name === "Cài đặt" ? "/settings" : "/attendance";
     await page.waitForURL(`http://127.0.0.1:8087${route}`);
+    // Capture settled screens, rather than the middle of the 200ms tab fade.
+    await page.waitForTimeout(260);
     if (name === "KPI") {
       await page.getByTestId("kpi-value").waitFor();
       await page.getByText("My KPI", { exact: true }).scrollIntoViewIfNeeded();
@@ -35,20 +44,20 @@ const fs = require("node:fs");
     await page.getByRole("button", { name: "Xác nhận", exact: true }).click();
   };
   await add("Chẵn", 792);
-  assert.equal(await page.getByTestId("kpi-value").innerText(), "100,00%");
+  assert.equal(await readKpi(), "100,00%");
   const hours = page.getByRole("textbox", {
     name: "Số giờ dự tính",
     exact: true,
   });
   await hours.fill("4");
-  assert.equal(await page.getByTestId("kpi-value").innerText(), "200,00%");
+  assert.equal(await readKpi(), "200,00%");
   await hours.fill("");
-  assert.equal(await page.getByTestId("kpi-value").innerText(), "—");
+  assert.equal(await readKpi(), "—");
   await hours.fill("8");
   await hours.blur();
   await goTab("Cài đặt");
   await goTab("KPI");
-  assert.equal(await page.getByTestId("kpi-value").innerText(), "100,00%");
+  assert.equal(await readKpi(), "100,00%");
   await add("Mix Lẻ", 2000);
   await add("Mix Chẵn", 10, 12);
   await add("Mix Chẵn", 5, 24);
@@ -102,7 +111,7 @@ const fs = require("node:fs");
   await page.screenshot({ path: "artifacts/screenshots/kpi-dark.png" });
   await page.reload();
   await page.getByTestId("kpi-value").waitFor();
-  assert.notEqual(await page.getByTestId("kpi-value").innerText(), "0,00%");
+  assert.notEqual(await readKpi(), "0,00%");
   await goTab("Cài đặt");
   assert.equal(
     await page
@@ -144,7 +153,7 @@ const fs = require("node:fs");
   );
   await page.screenshot({ path: "artifacts/screenshots/entry-compact.png" });
   await confirm.click();
-  assert.notEqual(await page.getByTestId("kpi-value").innerText(), "0,00%");
+  assert.notEqual(await readKpi(), "0,00%");
   assert.deepEqual(errors, []);
   console.log(
     "PASS: CRUD, khấu trừ 1700, giữ dữ liệu qua tab, khởi động mới khôi phục KPI, lưu định mức, theme, chưa kết nối, màn hình 320/360/430px; no JS errors.",

@@ -1,3 +1,5 @@
+import { AnimatedTabIcon, AnimatedTabLabel } from "../../src/motion/components";
+import { useMotionSettings } from "../../src/motion/settings";
 import React from "react";
 import { Tabs } from "expo-router";
 import {
@@ -9,11 +11,20 @@ import { useTheme } from "react-native-paper";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 export default function TabLayout() {
   const t = useTheme();
+  const { reduced } = useMotionSettings();
   const insets = useSafeAreaInsets();
   return (
     <Tabs
       screenOptions={{
         headerShown: false,
+        animation: reduced ? "none" : "fade",
+        transitionSpec: {
+          animation: "timing",
+          config: { duration: reduced ? 0 : 200 },
+        },
+        tabBarLabel: (p) => (
+          <AnimatedTabLabel focused={p.focused} label={String(p.children)} />
+        ),
         tabBarActiveTintColor: t.colors.primary,
         tabBarInactiveTintColor: t.colors.onSurfaceVariant,
         tabBarStyle: {
@@ -31,21 +42,27 @@ export default function TabLayout() {
         name="index"
         options={{
           title: "KPI",
-          tabBarIcon: (p) => <ChartNoAxesCombined color={p.color} size={23} />,
+          tabBarIcon: (p) => (
+            <AnimatedTabIcon focused={p.focused} icon={ChartNoAxesCombined} />
+          ),
         }}
       />
       <Tabs.Screen
         name="attendance"
         options={{
           title: "Chấm công",
-          tabBarIcon: (p) => <CalendarCheck color={p.color} size={23} />,
+          tabBarIcon: (p) => (
+            <AnimatedTabIcon focused={p.focused} icon={CalendarCheck} />
+          ),
         }}
       />
       <Tabs.Screen
         name="settings"
         options={{
           title: "Cài đặt",
-          tabBarIcon: (p) => <Settings color={p.color} size={23} />,
+          tabBarIcon: (p) => (
+            <AnimatedTabIcon focused={p.focused} icon={Settings} />
+          ),
         }}
       />
     </Tabs>

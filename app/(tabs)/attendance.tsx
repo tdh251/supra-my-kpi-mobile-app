@@ -1,11 +1,17 @@
+import { DataChange } from "../../src/motion/DataChange";
+import {
+  AnimatedSuccessCheck,
+  successHaptic,
+  MotionButton as Button,
+  MotionIconButton as IconButton,
+} from "../../src/motion/components";
+
 import React, { useEffect, useState } from "react";
 import { RefreshControl, View } from "react-native";
 import { router } from "expo-router";
 import {
   ActivityIndicator,
-  Button,
   Chip,
-  IconButton,
   Text,
   TextInput,
   useTheme,
@@ -44,14 +50,10 @@ export default function AttendanceScreen() {
   const a = useAttendanceStore();
   const { settings, token } = useSettingsStore();
   const notify = useNotify();
-  const [now, setNow] = useState(new Date());
+  const [receipt, setReceipt] = useState(0);
   const [editor, setEditor] = useState<Attendance | null>(null);
   const [breakDraft, setBreakDraft] = useState<string | null>(null);
   const [monthDraft, setMonthDraft] = useState<string | null>(null);
-  useEffect(() => {
-    const timer = setInterval(() => setNow(new Date()), 1000);
-    return () => clearInterval(timer);
-  }, []);
   const connected = !!settings.apiUrl && !!token;
   const current = a.active ?? a.today;
   const breakMinutes = parseDecimal(
@@ -71,6 +73,8 @@ export default function AttendanceScreen() {
         breakMinutes,
       });
       setBreakDraft(null);
+      successHaptic();
+      setReceipt((n) => n + 1);
       notify(
         action === "checkIn"
           ? "Đã check-in trên Google Sheets."
@@ -114,7 +118,7 @@ export default function AttendanceScreen() {
     >
       <Header
         title="Chấm công"
-        subtitle={`${displayDate(dateKey(now))} · ${clock(now, true)}`}
+        subtitle={<LiveClock />}
         icon={CalendarCheck}
         action={
           <IconButton
@@ -176,40 +180,49 @@ export default function AttendanceScreen() {
           paddingVertical: 24,
         }}
       >
+        <View style={{ position: "absolute", right: 16, top: 16 }}>
+          <AnimatedSuccessCheck
+            reached={receipt > 0}
+            pulseKey={receipt}
+            color="#86EFAC"
+          />
+        </View>
         <Text style={{ color: "#C7D9FF", fontSize: 12 }}>
           GIỜ LÀM VIỆC THỰC TẾ
         </Text>
-        <Text style={{ color: "white", fontSize: 38, fontWeight: "800" }}>
-          {actual === null ? "—" : `${number(actual, 2)} giờ`}
-        </Text>
-        <Text style={{ color: "#C7D9FF", fontSize: 12 }}>
-          {current
-            ? `${clock(current.checkIn)} – ${clock(current.checkOut)} · nghỉ ${current.breakMinutes} phút`
-            : "Chưa có dữ liệu chấm công"}
-        </Text>
-        {current && (
+        <DataChange revision={current?.updatedAt ?? ""}>
+          <Text style={{ color: "white", fontSize: 38, fontWeight: "800" }}>
+            {actual === null ? "—" : `${number(actual, 2)} giờ`}
+          </Text>
           <Text style={{ color: "#C7D9FF", fontSize: 12 }}>
-            Tổng ca:{" "}
-            {current.checkIn && current.checkOut
-              ? `${number((Date.parse(current.checkOut) - Date.parse(current.checkIn)) / 3600000, 2)} giờ`
-              : "—"}{" "}
-            · Ngày công {displayDate(current.date)}
+            {current
+              ? `${clock(current.checkIn)} – ${clock(current.checkOut)} · nghỉ ${current.breakMinutes} phút`
+              : "Chưa có dữ liệu chấm công"}
           </Text>
-        )}
-        <Text style={{ color: "#8FF0C0", fontSize: 12 }}>
-          {actual !== null
-            ? "Hoàn thành"
-            : current?.checkIn
-              ? "Đang trong ca"
-              : a.loaded
-                ? "Chưa check-in"
-                : "Chưa tải dữ liệu"}
-        </Text>
-        {a.error && current && (
-          <Text style={{ color: "#FFD7A8", fontSize: 11 }}>
-            Dữ liệu hiển thị chưa được xác minh lại
+          {current && (
+            <Text style={{ color: "#C7D9FF", fontSize: 12 }}>
+              Tổng ca:{" "}
+              {current.checkIn && current.checkOut
+                ? `${number((Date.parse(current.checkOut) - Date.parse(current.checkIn)) / 3600000, 2)} giờ`
+                : "—"}{" "}
+              · Ngày công {displayDate(current.date)}
+            </Text>
+          )}
+          <Text style={{ color: "#8FF0C0", fontSize: 12 }}>
+            {actual !== null
+              ? "Hoàn thành"
+              : current?.checkIn
+                ? "Đang trong ca"
+                : a.loaded
+                  ? "Chưa check-in"
+                  : "Chưa tải dữ liệu"}
           </Text>
-        )}
+          {a.error && current && (
+            <Text style={{ color: "#FFD7A8", fontSize: 11 }}>
+              Dữ liệu hiển thị chưa được xác minh lại
+            </Text>
+          )}
+        </DataChange>
       </Panel>
       <View style={[styles.row, { alignItems: "stretch" }]}>
         {[
@@ -375,5 +388,18 @@ export default function AttendanceScreen() {
         />
       )}
     </Page>
+  );
+}
+
+function LiveClock() {
+  const [now, setNow] = useState(new Date());
+  useEffect(() => {
+    const timer = setInterval(() => setNow(new Date()), 1000);
+    return () => clearInterval(timer);
+  }, []);
+  return (
+    <Text style={{ fontSize: 12, fontVariant: ["tabular-nums"] }}>
+      {displayDate(dateKey(now))} · {clock(now, true)}
+    </Text>
   );
 }

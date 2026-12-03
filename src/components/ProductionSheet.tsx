@@ -1,14 +1,15 @@
+import { useClosingTransition } from "../motion/settings";
+import {
+  MotionButton as Button,
+  MotionIconButton as IconButton,
+  AnimatedListItem,
+  successHaptic,
+} from "../motion/components";
 import React, { useRef, useState } from "react";
 import { View } from "react-native";
-import {
-  Button,
-  IconButton,
-  Text,
-  TextInput,
-  useTheme,
-} from "react-native-paper";
+import { Text, TextInput, useTheme } from "react-native-paper";
 import { Pencil, Trash2, Plus, Check } from "lucide-react-native";
-import * as Haptics from "expo-haptics";
+
 import { Category } from "../types";
 import { CATEGORY } from "../constants/kpi";
 import { useKpiStore } from "../stores/kpiStore";
@@ -18,13 +19,14 @@ import { parseDecimal } from "../utils/validation";
 import { Confirm, Panel, Sheet, styles, useNotify } from "./common";
 export function ProductionSheet({
   category,
-  onClose,
+  onClose: onClosed,
   quick = false,
 }: {
   category: Category;
   onClose: () => void;
   quick?: boolean;
 }) {
+  const { closing, close: onClose } = useClosingTransition(onClosed);
   const store = useKpiStore();
   const result = useKpi();
   const theme = useTheme();
@@ -39,7 +41,9 @@ export function ProductionSheet({
   const lock = useRef(false);
   const info = CATEGORY[category];
   const entries = store[category];
+  const [seen, setSeen] = useState(() => new Set(entries.map((e) => e.id)));
   const begin = (id: string | null) => {
+    setSeen(new Set(entries.map((e) => e.id)));
     const entry = entries.find((e) => e.id === id);
     setEditing(id);
     setError("");
@@ -61,9 +65,7 @@ export function ProductionSheet({
             },
         editing ?? undefined,
       );
-      void Haptics.notificationAsync(
-        Haptics.NotificationFeedbackType.Success,
-      ).catch(() => {});
+      successHaptic();
       notify(editing ? "Đã cập nhật sản lượng." : "Đã thêm sản lượng.");
       setEditing(undefined);
       if (quick) onClose();
@@ -81,7 +83,7 @@ export function ProductionSheet({
   return (
     <>
       <Sheet
-        visible={editing === undefined}
+        visible={!closing && editing === undefined}
         title={info.name}
         onClose={onClose}
       >
@@ -116,34 +118,40 @@ export function ProductionSheet({
           </Text>
         ) : (
           entries.map((entry, index) => (
-            <Panel key={entry.id} style={styles.row}>
-              <Text style={{ color: theme.colors.onSurfaceVariant }}>
-                {String(index + 1).padStart(2, "0")}
-              </Text>
-              <View style={{ flex: 1 }}>
-                <Text style={{ fontWeight: "700" }}>
-                  {number("units" in entry ? entry.units : entry.boxes)}{" "}
-                  {info.unit}
+            <AnimatedListItem
+              key={entry.id}
+              initial={seen.has(entry.id)}
+              changed={JSON.stringify(entry)}
+            >
+              <Panel style={[styles.row, { backgroundColor: "transparent" }]}>
+                <Text style={{ color: theme.colors.onSurfaceVariant }}>
+                  {String(index + 1).padStart(2, "0")}
                 </Text>
-                {"pcb" in entry && (
-                  <Text style={{ fontSize: 12 }}>
-                    PCB {number(entry.pcb)} · {number(entry.pcb * entry.boxes)}{" "}
-                    Units
+                <View style={{ flex: 1 }}>
+                  <Text style={{ fontWeight: "700" }}>
+                    {number("units" in entry ? entry.units : entry.boxes)}{" "}
+                    {info.unit}
                   </Text>
-                )}
-              </View>
-              <IconButton
-                accessibilityLabel={`Sửa lần nhập ${index + 1}`}
-                icon={(p) => <Pencil {...p} size={18} />}
-                onPress={() => begin(entry.id)}
-              />
-              <IconButton
-                accessibilityLabel={`Xóa lần nhập ${index + 1}`}
-                icon={(p) => <Trash2 {...p} size={18} />}
-                iconColor={theme.colors.error}
-                onPress={() => setDeleting(entry.id)}
-              />
-            </Panel>
+                  {"pcb" in entry && (
+                    <Text style={{ fontSize: 12 }}>
+                      PCB {number(entry.pcb)} ·{" "}
+                      {number(entry.pcb * entry.boxes)} Units
+                    </Text>
+                  )}
+                </View>
+                <IconButton
+                  accessibilityLabel={`Sửa lần nhập ${index + 1}`}
+                  icon={(p) => <Pencil {...p} size={18} />}
+                  onPress={() => begin(entry.id)}
+                />
+                <IconButton
+                  accessibilityLabel={`Xóa lần nhập ${index + 1}`}
+                  icon={(p) => <Trash2 {...p} size={18} />}
+                  iconColor={theme.colors.error}
+                  onPress={() => setDeleting(entry.id)}
+                />
+              </Panel>
+            </AnimatedListItem>
           ))
         )}
         <Button
@@ -158,7 +166,7 @@ export function ProductionSheet({
         </Text>
       </Sheet>
       <Sheet
-        visible={editing !== undefined}
+        visible={!closing && editing !== undefined}
         title={`${editing ? "Sửa" : "Thêm"} ${info.name}`}
         onClose={() => (quick ? onClose() : setEditing(undefined))}
       >
@@ -215,6 +223,7 @@ export function ProductionSheet({
         onCancel={() => setDeleting("")}
         onConfirm={() => {
           store.remove(category, deleting);
+          successHaptic();
           setDeleting("");
           notify("Đã xóa lần nhập.");
         }}

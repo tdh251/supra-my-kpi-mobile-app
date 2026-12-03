@@ -1,3 +1,13 @@
+## 1.1.0 — Motion Design
+
+- Counter KPI 450ms, SVG progress ring 500ms, counter sản lượng 320ms; giá trị thật và tự lưu vẫn cập nhật ngay.
+- Phản hồi nhấn với spring, tab fade và active indicator, sheet spring/backdrop fade, dialog fade/scale, chuyển tiếp danh sách theo ID.
+- Dấu tích và haptic khi vừa đạt mốc; phản hồi chấm công chỉ sau API xác nhận. Không phát lại mốc khi khôi phục hoặc đổi nguồn giờ.
+- Tùy chọn motion tương thích Settings cũ, luôn ưu tiên Reduce Motion của hệ điều hành.
+- Tách đồng hồ khỏi màn Chấm công và giới hạn subscription của root; không gọi storage/API theo frame.
+- Reanimated 4.7.1 và Worklets 0.13.0 được khai báo trực tiếp theo Expo SDK 58; không nâng framework.
+- VersionCode 2, giữ package/signing key và schema sản lượng theo ngày.
+
 ## Cập nhật mốc KPI mặc định
 
 - Bộ mốc mới: 80%, 100%, 110%, 130%, 150%, 180%, 210%.

@@ -7,3 +7,5 @@ Yêu cầu lưu theo ngày mới nhất thay thế cơ chế RAM trong Master Pr
 - Ngày Asia/Ho_Chi_Minh; tự reset khi khởi động, foreground, focus, trước thao tác và nửa đêm; tải lại chấm công, giữ Settings/token.
 - Chạy typecheck, lint, Jest, kiểm tra bundle/build. Không tuyên bố force-stop/reboot/thu hồi tiến trình đã đạt nếu chưa thử Android thật.
 - Cập nhật README, kiến trúc, báo cáo và tiêu chí nghiệm thu; tài liệu chuẩn docs/DAILY_STORAGE.md.
+- Motion dùng token tại src/motion; luôn ưu tiên Reduce Motion của OS, không ghi storage/gọi API/tính KPI theo frame. Không phát lại mốc khi hydrate hoặc chuyển tab.
+- Giữ package com.mykpi.android và signing key khi build cập nhật; tăng versionCode, không yêu cầu gỡ bản cũ. Không tuyên bố FPS native khi chưa đo trên Android.

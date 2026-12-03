@@ -31,6 +31,7 @@ export interface Settings {
   targets: number[];
   theme: ThemeMode;
   apiUrl: string;
+  motion?: "system" | "full" | "reduced";
 }
 export interface Attendance {
   date: string;

@@ -1,6 +1,8 @@
-# My KPI · Android 1.0.0
+# My KPI · Android 1.1.0
 
 Ứng dụng tiếng Việt tính KPI cá nhân và chấm công Google Sheets. Ba tab KPI, Chấm công, Cài đặt. Giao diện Material Design 3 dựa trên ảnh trong `tai-lieu`, hỗ trợ sáng/tối/hệ thống, màn hình nhỏ, bàn phím và Safe Area.
+
+Bản 1.1.0 bổ sung counter, vòng KPI, phản hồi nhấn, chuyển tab, danh sách, sheet/dialog và trạng thái thành công. Tùy chọn **Hiệu ứng chuyển động** có Hệ thống / Đầy đủ / Giảm; luôn tôn trọng Reduce Motion của thiết bị. Dữ liệu, công thức, khóa lưu trữ và API chấm công giữ nguyên. Xem [MOTION_DESIGN](docs/MOTION_DESIGN.md).
 
 ## Chức năng
 
@@ -80,7 +82,7 @@ npx eas-cli build --platform android --profile production
 
 Xem [BUILD_GUIDE](docs/BUILD_GUIDE.md) để thiết lập SDK, JDK và chữ ký. Profile preview tạo APK; production tạo AAB. Không tự phát hành Google Play, tạo tài khoản hay dùng dịch vụ trả phí.
 
-Bản APK cài thử của lần build được ghi trong TEST_REPORT; kiểm tra đúng bản hỗ trợ lưu theo ngày trước khi cài. APK được build và xác minh tại `artifacts/My-KPI-1.0.0.apk` trên máy triển khai (~102 MB, Android 7 trở lên, bốn ABI). Tệp build được gitignore; repo chứa mã nguồn và hướng dẫn tái tạo. Xem [báo cáo kiểm thử](docs/TEST_REPORT.md) để đối chiếu SHA256 và các giới hạn chưa kiểm tra trên thiết bị/Sheets thật.
+Bản APK 1.1.0 đã build và xác minh tại `artifacts/My-KPI-1.1.0.apk` trên máy triển khai (~100 MB, Android 7 trở lên, bốn ABI). Chứng chỉ ký trùng bản 1.0.0 trước nâng cấp. Tệp build được gitignore; repo chứa mã nguồn và hướng dẫn tái tạo. Xem [báo cáo kiểm thử](docs/TEST_REPORT.md) để đối chiếu SHA256 và các giới hạn chưa kiểm tra trên thiết bị/Sheets thật.
 
 Khi cập nhật: giữ package `com.mykpi.android`, tăng version/versionCode, dùng đúng khóa ký của bản trước. Chạy lại typecheck/lint/test/doctor và build. Cài bản cập nhật bằng `adb install -r <APK>` nếu chữ ký khớp; cài đặt và sản lượng cùng ngày được giữ trong AsyncStorage.
 

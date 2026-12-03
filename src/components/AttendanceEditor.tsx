@@ -1,5 +1,7 @@
+import { useClosingTransition } from "../motion/settings";
+import { MotionButton as Button } from "../motion/components";
 import React, { useState } from "react";
-import { Button, Text, TextInput, useTheme } from "react-native-paper";
+import { Text, TextInput, useTheme } from "react-native-paper";
 import { Attendance } from "../types";
 import { clock, dateKey, displayDate } from "../utils/format";
 import { localTimestamp, workingHours } from "../utils/attendance";
@@ -9,12 +11,13 @@ import { Confirm, Sheet, useNotify } from "./common";
 export function AttendanceEditor({
   record,
   breakDefault,
-  onClose,
+  onClose: onClosed,
 }: {
   record: Attendance;
   breakDefault: number;
   onClose: () => void;
 }) {
+  const { closing, close: onClose } = useClosingTransition(onClosed);
   const [checkIn, setCheckIn] = useState(
     record.checkIn ? clock(record.checkIn) : "",
   );
@@ -67,7 +70,7 @@ export function AttendanceEditor({
   return (
     <>
       <Sheet
-        visible={!confirming}
+        visible={!closing && !confirming}
         title={`Sửa ngày ${displayDate(record.date)}`}
         onClose={onClose}
       >

@@ -1,9 +1,11 @@
+import {
+  MotionButton as Button,
+  MotionIconButton as IconButton,
+} from "../../src/motion/components";
 import React, { useState } from "react";
 import { View } from "react-native";
 import {
-  Button,
   Chip,
-  IconButton,
   SegmentedButtons,
   Switch,
   Text,
@@ -264,6 +266,40 @@ export default function SettingsScreen() {
           ]}
         />
       </Panel>
+      <Section title="Hiệu ứng chuyển động" />
+      <Panel>
+        <SegmentedButtons
+          value={settings.motion ?? "system"}
+          onValueChange={(v) =>
+            void run(
+              () =>
+                save({
+                  ...settings,
+                  motion: v as "system" | "full" | "reduced",
+                }),
+              "Đã cập nhật hiệu ứng chuyển động.",
+            )
+          }
+          buttons={[
+            {
+              value: "system",
+              label: "Hệ thống",
+              accessibilityLabel: "Chuyển động theo hệ thống",
+              disabled: busy,
+            },
+            { value: "full", label: "Đầy đủ", disabled: busy },
+            {
+              value: "reduced",
+              label: "Giảm",
+              accessibilityLabel: "Giảm chuyển động",
+              disabled: busy,
+            },
+          ]}
+        />
+        <Text style={{ fontSize: 11, color: t.colors.onSurfaceVariant }}>
+          Luôn tôn trọng cài đặt giảm chuyển động của thiết bị.
+        </Text>
+      </Panel>
       <Section title="Kết nối Google Sheets" />
       <Panel>
         <Chip compact>
@@ -335,7 +371,7 @@ export default function SettingsScreen() {
       </Panel>
       <Section title="Thông tin ứng dụng" />
       <Panel>
-        <Text variant="titleMedium">My KPI · 1.0.0</Text>
+        <Text variant="titleMedium">My KPI · 1.1.0</Text>
         <Text>My KPI · By ChatGPT</Text>
         <Button disabled={busy} onPress={() => setConfirm("all")}>
           Khôi phục cài đặt mặc định

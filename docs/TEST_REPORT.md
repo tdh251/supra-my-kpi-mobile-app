@@ -1,3 +1,15 @@
+# Motion Design 1.1.0 — cập nhật hiện tại
+
+TypeScript và ESLint đạt. Unit/regression: 81/81 test, 9/9 suite đạt. Expo Doctor 20/20. Bổ sung kiểm tra định dạng counter, tăng/giảm/vượt 100%, OS Reduce Motion ưu tiên full, đổi motion không ghi đè sản lượng, defaultValue ổn định, mốc không rung khi mount/đổi nguồn giờ, press hủy và đổi giảm chuyển động trong lúc đóng form.
+
+Kiểm tra web release: counter có giá trị trung gian khi tăng/giảm; giữ khi chuyển tab và khôi phục; chế độ giảm và OS override hiển thị trực tiếp; thay motion không sửa snapshot sản lượng; mock check-in/out chỉ thành công sau phản hồi; lỗi mạng không ghi thêm. Không ghi dữ liệu thử lên Sheets thật. Kiểm tra CRUD, Mix deduction, bàn phím mô phỏng và màn hình 320/360/430px trong ui-smoke vẫn đạt.
+
+APK `artifacts/My-KPI-1.1.0.apk` đã build thành công: versionName 1.1.0, versionCode 2, package com.mykpi.android, 100.397.332 byte. SHA256 ở lần build đã xác minh: `e1186099ec1da4c3519d5ed10f338a7bf3ee8fd24fd6d3e919ea257da78dac13`. apksigner verify đạt và chứng chỉ trùng APK 1.0.0 trước nâng cấp; keystore không thay đổi. Đây là xác minh tệp/chữ ký, chưa phải kiểm tra cài đè trên thiết bị thật.
+
+Đã kiểm chứng lại lệnh build không cần SkipPrebuild: script tái sử dụng project Android, nhận diện applicationId dùng nháy đơn/nháy kép và không tạo lại keystore. Ảnh QA màn hình nhỏ được chụp sau khi fade chuyển tab kết thúc. Hướng dẫn build/cài bằng tệp hoặc adb nằm trong BUILD_GUIDE.md.
+
+Chưa thử cài đè, bàn phím/haptic native, thiết bị Android yếu hoặc đo FPS/dropped frames: adb devices không có thiết bị. Không coi unit mocks hoặc web headless là benchmark Android. Các báo cáo 1.0.0 dưới đây là lịch sử, không phải hash APK 1.1.0.
+
 # Cập nhật mốc KPI mặc định
 
 Đã đổi mốc thành 80%, 100%, 110%, 130%, 150%, 180%, 210%. TypeScript và ESLint đạt; 68/68 test, 8/8 suite đạt, gồm kiểm tra nâng cấp bộ mặc định cũ và giữ bộ mốc tự chỉnh. APK mới build thành công trong 1 phút 26 giây, xác minh chữ ký đạt: `artifacts/My-KPI-1.0.0.apk`. SHA256: `a9a3069bd658ee406bdc5614fb7d261ceac1673fef2e4339e37eb69d9d40ab4a`. Mã nguồn thay đổi: `eec84f3`. Chưa kiểm tra cài/chạy APK trên thiết bị thật.

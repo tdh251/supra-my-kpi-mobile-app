@@ -1,13 +1,14 @@
+import {
+  MotionIconButton as IconButton,
+  AnimatedNumber,
+  AnimatedProgressRing,
+  AnimatedPressable,
+  AnimatedSuccessCheck,
+} from "../../src/motion/components";
 import { useFocusEffect } from "expo-router";
 import React, { useState, useCallback } from "react";
-import { StyleSheet, View } from "react-native";
-import {
-  IconButton,
-  Text,
-  TextInput,
-  TouchableRipple,
-  useTheme,
-} from "react-native-paper";
+import { StyleSheet, View, useWindowDimensions } from "react-native";
+import { Text, TextInput, useTheme } from "react-native-paper";
 import {
   Box,
   Layers,
@@ -19,7 +20,8 @@ import {
   ChevronRight,
   Clock3,
 } from "lucide-react-native";
-import Svg, { Circle } from "react-native-svg";
+
+import { MOTION } from "../../src/motion/tokens";
 import { Category } from "../../src/types";
 import { CATEGORY } from "../../src/constants/kpi";
 import { useKpiStore } from "../../src/stores/kpiStore";
@@ -41,6 +43,7 @@ import { targetSuggestion } from "../../src/utils/kpi";
 const icons = { even: Box, mixOdd: Layers, mixEven: Blocks };
 export default function KpiScreen() {
   const t = useTheme();
+  const compact = useWindowDimensions().width < 360;
   const store = useKpiStore();
   useFocusEffect(
     useCallback(() => {
@@ -75,8 +78,6 @@ export default function KpiScreen() {
     mixOdd: k.netMixOddUnits,
     mixEven: k.totalMixEvenBoxes,
   };
-  const pct = k.kpi === null ? 0 : Math.max(0, Math.min(100, k.kpi));
-  const circumference = 2 * Math.PI * 36;
   const colors = {
     even: t.dark ? "#93B4FF" : CATEGORY.even.color,
     mixOdd: t.dark ? "#4ADE80" : CATEGORY.mixOdd.color,
@@ -107,14 +108,20 @@ export default function KpiScreen() {
             <Text style={local.eyebrow}>
               KPI {k.useActual ? "THỰC TẾ" : "DỰ KIẾN"}
             </Text>
-            <Text
-              testID="kpi-value"
-              style={local.value}
-              adjustsFontSizeToFit
-              numberOfLines={1}
-            >
-              {k.kpi === null ? "—" : `${number(k.kpi, 2)}%`}
-            </Text>
+            {k.kpi === null ? (
+              <Text testID="kpi-value" style={local.value}>
+                —
+              </Text>
+            ) : (
+              <AnimatedNumber
+                testID="kpi-value"
+                value={k.kpi}
+                digits={2}
+                suffix="%"
+                duration={MOTION.counter}
+                style={local.value}
+              />
+            )}
             <Text style={local.muted}>
               {k.kpi === null
                 ? "Kiểm tra lại dữ liệu sản lượng"
@@ -123,41 +130,7 @@ export default function KpiScreen() {
                   : `Còn ${number(100 - k.kpi, 2)}% để đạt mục tiêu`}
             </Text>
           </View>
-          <View style={{ width: 88, height: 88 }}>
-            <Svg
-              width={88}
-              height={88}
-              viewBox="0 0 88 88"
-              accessibilityLabel="Tiến độ KPI"
-            >
-              <Circle
-                cx={44}
-                cy={44}
-                r={36}
-                fill="none"
-                stroke="#334F88"
-                strokeWidth={7}
-              />
-              <Circle
-                cx={44}
-                cy={44}
-                r={36}
-                fill="none"
-                stroke="#92BBFF"
-                strokeWidth={7}
-                strokeLinecap="round"
-                strokeDasharray={`${circumference} ${circumference}`}
-                strokeDashoffset={circumference * (1 - pct / 100)}
-                rotation={-90}
-                origin="44,44"
-              />
-            </Svg>
-            <View style={local.ringLabel}>
-              <Text style={{ color: "white", fontWeight: "700" }}>
-                {k.kpi === null ? "—" : `${number(k.kpi)}%`}
-              </Text>
-            </View>
-          </View>
+          <AnimatedProgressRing value={k.kpi} />
         </View>
         <View style={local.divider} />
         <View style={[styles.row, { gap: 6 }]}>
@@ -256,7 +229,9 @@ export default function KpiScreen() {
               },
             ]}
           >
-            <TouchableRipple
+            <AnimatedPressable
+              containerStyle={{ flex: 1 }}
+              android_ripple={{ color: t.colors.primary + "22" }}
               accessibilityRole="button"
               accessibilityLabel={`Chi tiết ${info.name}`}
               onPress={() => setSheet({ category, quick: false })}
@@ -283,12 +258,21 @@ export default function KpiScreen() {
                   </Text>
                 </View>
                 <View style={{ alignItems: "flex-end" }}>
-                  <Text
-                    variant="headlineSmall"
-                    style={{ color: colors[category], fontWeight: "700" }}
-                  >
-                    {number(totals[category])}
-                  </Text>
+                  <AnimatedNumber
+                    value={totals[category]}
+                    style={{
+                      color: colors[category],
+                      fontWeight: "700",
+                      fontSize: Math.min(
+                        compact ? 20 : 24,
+                        (compact ? 60 : 96) /
+                          (number(totals[category]).length * 0.62),
+                      ),
+                      width: compact ? 60 : 96,
+                      height: 32,
+                      textAlign: "right",
+                    }}
+                  />
                   <Text
                     style={{ fontSize: 11, color: t.colors.onSurfaceVariant }}
                   >
@@ -297,7 +281,7 @@ export default function KpiScreen() {
                 </View>
                 <ChevronRight size={14} color={t.colors.onSurfaceVariant} />
               </View>
-            </TouchableRipple>
+            </AnimatedPressable>
             <IconButton
               accessibilityLabel={`Thêm ${info.name}`}
               mode="contained"
@@ -363,18 +347,34 @@ export default function KpiScreen() {
                 </Text>
               </View>
               {(["even", "mixOdd", "mixEven"] as Category[]).map((c) => (
-                <Text
-                  key={c}
-                  style={{
-                    flex: 1,
-                    textAlign: "right",
-                    color: colors[c],
-                    fontWeight: "600",
-                    fontSize: 12,
-                  }}
-                >
-                  {s ? (s.reached ? "✓" : `+${number(s[c])}`) : "—"}
-                </Text>
+                <View key={c} style={{ flex: 1, height: 20 }}>
+                  <View style={{ position: "absolute", right: 0, top: 0 }}>
+                    <AnimatedSuccessCheck
+                      reached={s?.reached ?? false}
+                      baselineKey={`${store.sessionDate}/${k.useActual ? "actual" : "planned"}`}
+                      color={colors[c]}
+                      haptic={c === "even"}
+                    />
+                  </View>
+                  {s ? (
+                    !s.reached && (
+                      <AnimatedNumber
+                        viewportOnly
+                        value={s[c]}
+                        prefix="+"
+                        suffix=""
+                        style={{
+                          textAlign: "right",
+                          color: colors[c],
+                          fontWeight: "600",
+                          fontSize: 12,
+                        }}
+                      />
+                    )
+                  ) : (
+                    <Text style={{ textAlign: "right" }}>—</Text>
+                  )}
+                </View>
               ))}
             </View>
           );
