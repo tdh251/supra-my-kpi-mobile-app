@@ -13,7 +13,8 @@
 | Export Android / Hermes | Thành công, có bundle thực trong artifacts/android-bundle |
 | Export web | Thành công |
 | Chrome smoke test 320/360/430px | Đạt; có kiểm tra offline, giờ nhập cập nhật ngay, mốc KPI và form tại chiều cao 380px |
-| Build APK local | Đã tạo APK sau khi nâng Ninja 1.10.2 → 1.13.2; đang xác minh bản đóng gói cuối |
+| Build APK local | Thành công; bản cuối Gradle BUILD SUCCESSFUL, 682 task, 67 executed / 615 up-to-date |
+| Kiểm tra APK | apksigner verify đạt; đúng package/version, có Hermes bundle và bốn ABI |
 
 Jest kiểm thử: sản lượng 0; 99/240 trong một giờ; 792/1.920 trong 8 giờ; 56 Mix Chẵn ~99,47%; nhiều loại và KPI >100%; thay giờ/định mức; đầu vào sai; khấu trừ 2.000→1.700 và sửa/xóa; Units âm; gợi ý và sai số floating point; làm tròn 30 phút; múi giờ; trừ nghỉ; ca qua ngày có ngày rõ ràng; check-out/nghỉ sai; CRUD/store RAM; khởi tạo store mới; persistence cấu hình; cấu hình hỏng; component nhập liệu và chống nhấn trùng; chuyển KPI sang giờ công xác minh; xác thực/timeouts/offline của API.
 
@@ -30,4 +31,16 @@ Chrome smoke test kiểm tra thêm/sửa/xóa trên UI thật, giữ dữ liệu
 
 `npm audit` hiện báo 20 cảnh báo mức moderate trong dependency tooling glob/minimatch và các package phụ thuộc. Không dùng `audit fix --force` vì đề xuất hạ Expo sang SDK 52 sẽ phá bộ dependency. Đây là giới hạn đã ghi nhận của bộ công cụ hiện tại, cần đánh giá bản vá upstream khi cập nhật; không coi Doctor là kiểm tra bảo mật.
 
-Không đánh dấu tích hợp Sheets hoặc APK đạt chỉ từ kiểm thử mô phỏng/bundle JavaScript. Kết quả build cuối sẽ được cập nhật sau khi Gradle kết thúc.
+## APK đã tạo và kiểm tra
+
+- Tệp thật trên máy triển khai: `artifacts/My-KPI-1.0.0.apk`, 102.009.788 byte (~102 MB).
+- SHA256: `ff643256512e220f9a53c5206211555e6a0861590bdafc483bea94d31f1f3aa2`.
+- Package `com.mykpi.android`, versionName 1.0.0, versionCode 1; minSdk 24, targetSdk 36, compileSdk 37.
+- ABI: arm64-v8a, armeabi-v7a, x86, x86_64. Đã xác nhận `assets/index.android.bundle` trong APK.
+- `apksigner verify --print-certs` thành công; bản cài thử ký Android Debug. Chưa tạo khóa production riêng hoặc AAB trên EAS.
+- Đã kiểm tra permissions từ APK: Internet, trạng thái mạng/Wi-Fi, rung và permission receiver nội bộ do AndroidX sinh. Không có camera, vị trí, microphone, bộ nhớ ngoài, overlay hoặc biometric.
+- Source ứng dụng dùng để đóng gói: commit `423cf16`. Các cập nhật sau đó chỉ ghi kết quả trong tài liệu.
+
+Lần build đầu lỗi Ninja 1.10.2 với đường dẫn C++ dài trên Windows. Đã nâng Ninja lên 1.13.2 có kiểm tra SHA256 trong SDK riêng `.tools`, build lại thành công và đóng gói lần cuối sau các sửa UI/API. Không sửa cấu hình hệ thống LongPathsEnabled (máy đã bật).
+
+APK và logs ở máy cục bộ, được gitignore; mã nguồn và báo cáo được đẩy lên GitHub. Chưa upload APK lên GitHub Releases. Chỉ đánh dấu build/kiểm tra tệp APK đạt; chưa đánh dấu tích hợp Sheets hay cài/chạy trên thiết bị Android đạt.

@@ -79,6 +79,8 @@ npx eas-cli build --platform android --profile production
 
 Xem [BUILD_GUIDE](docs/BUILD_GUIDE.md) để thiết lập SDK, JDK và chữ ký. Profile preview tạo APK; production tạo AAB. Không tự phát hành Google Play, tạo tài khoản hay dùng dịch vụ trả phí.
 
+Bản APK cài thử đã build và xác minh tại `artifacts/My-KPI-1.0.0.apk` trên máy triển khai (~102 MB, Android 7 trở lên, bốn ABI). Tệp build được gitignore; repo chứa mã nguồn và hướng dẫn tái tạo. Xem [báo cáo kiểm thử](docs/TEST_REPORT.md) để đối chiếu SHA256 và các giới hạn chưa kiểm tra trên thiết bị/Sheets thật.
+
 Khi cập nhật: giữ package `com.mykpi.android`, tăng version/versionCode, dùng đúng khóa ký của bản trước. Chạy lại typecheck/lint/test/doctor và build. Cài bản cập nhật bằng `adb install -r <APK>` nếu chữ ký khớp; cài đặt ứng dụng được giữ, sản lượng vẫn chỉ ở RAM.
 
 ## Xử lý lỗi thường gặp
