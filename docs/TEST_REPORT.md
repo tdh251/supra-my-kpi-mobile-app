@@ -1,6 +1,6 @@
 # Cập nhật mốc KPI mặc định
 
-Đã đổi mốc thành 80%, 100%, 110%, 130%, 150%, 180%, 210%. TypeScript và ESLint đạt; 68/68 test, 8/8 suite đạt, gồm kiểm tra nâng cấp bộ mặc định cũ và giữ bộ mốc tự chỉnh. Kết quả build APK mới được ghi bổ sung khi hoàn tất.
+Đã đổi mốc thành 80%, 100%, 110%, 130%, 150%, 180%, 210%. TypeScript và ESLint đạt; 68/68 test, 8/8 suite đạt, gồm kiểm tra nâng cấp bộ mặc định cũ và giữ bộ mốc tự chỉnh. APK mới build thành công trong 1 phút 26 giây, xác minh chữ ký đạt: `artifacts/My-KPI-1.0.0.apk`. SHA256: `a9a3069bd658ee406bdc5614fb7d261ceac1673fef2e4339e37eb69d9d40ab4a`. Mã nguồn thay đổi: `eec84f3`. Chưa kiểm tra cài/chạy APK trên thiết bị thật.
 
 # Cập nhật nghiệm thu lưu theo ngày
 
