@@ -1,0 +1,25 @@
+# Kiến trúc
+
+Expo Router tổ chức ba tab. PaperProvider cung cấp Material Design 3 và theme, SafeAreaProvider bảo vệ phần nội dung sát mép màn hình. Component chung quản lý form modal có cuộn, bàn phím, snackbar và xác nhận.
+
+`utils/kpi.ts` là engine thuần: tổng hợp từ bản ghi gốc, kiểm tra dữ liệu, tính giờ định mức, KPI, đóng góp và gợi ý. Không phụ thuộc React hoặc storage. `utils/attendance.ts` tính chênh lệch timestamp đầy đủ; múi giờ cố định UTC+07, không suy đoán ngày ca qua đêm.
+
+Zustand có ba store riêng:
+
+| Store | Dữ liệu | Lưu trữ |
+|---|---|---|
+| kpiStore | Phiên ngày, ba danh sách sản lượng, giờ hôm nay | Chỉ RAM, không persist |
+| settingsStore | Định mức, giờ mặc định, theme, mốc, URL | AsyncStorage; token SecureStore |
+| attendanceStore | Ngày hiện tại, ca đang mở, tháng và lịch sử tải | Chỉ RAM |
+
+Hydrate cài đặt trước khi mở tab. Giờ mặc định chỉ áp dụng lúc khởi tạo/đặt lại phiên, không tự đổi giờ dự tính đang dùng. Kiểm tra ngày lúc foreground và mỗi 15 giây. Khi ngày đổi, người dùng xác nhận trước khi xóa sản lượng; phiên cũ được ghi rõ ngày nếu chưa đồng ý.
+
+Chỉ sử dụng giờ công khi ngày trùng phiên, check-in/out hợp lệ, giờ sau nghỉ >0 và dữ liệu vừa được xác minh. Khi tải lỗi, app dùng giờ dự tính và ghi rõ nguồn. Thay định mức/giờ công tính lại kết quả qua hook `useKpi`.
+
+API dùng POST cho cả đọc và ghi, token trong JSON body qua HTTPS; không dùng query token. AbortController giới hạn chờ 20 giây. Store khóa thao tác và giữ request ID của yêu cầu chưa xác nhận để thử lại có nhận diện. Generation counter loại phản hồi cũ sau khi đổi/ngắt kết nối.
+
+Apps Script xác thực SHA-256 so sánh toàn bộ byte, khóa ScriptLock cho đọc/ghi cùng project Web App cũ, kiểm tra schema trước truy cập, chống ngày trùng và optimistic concurrency khi sửa. Request ID cuối cùng lưu cùng bản ghi hoặc metadata note. Ca đã check-in/out bị chặn khi gửi thao tác mới trùng. Không có hàng đợi offline hoặc retry ghi nền.
+
+Adapter legacy chỉ ghi cột chấm công cần thiết, giữ ID/ngày/trạng thái/ghi chú. Ngày check-out và thời gian nghỉ nằm trong note của ô ngày, không tạo sheet chấm công phụ. Cột G chứa thời lượng dùng chung. Bản vá Web App được sinh ra riêng để review, không chỉnh sửa zip gốc. Google Sheets không phải cơ sở dữ liệu có transaction nhiều ô: sau lỗi giữa chừng phải tải lại kiểm tra; không tự báo thành công hoặc thử ghi mù quáng.
+
+Không triển khai backend riêng, Firebase, SQLite, đồng bộ sản lượng hoặc lưu lịch sử KPI. Web chỉ là mục tiêu kiểm thử UI; token ở RAM trên web và không cam kết CORS của Apps Script cho website công khai. Android là nền tảng phát hành.
