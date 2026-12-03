@@ -53,7 +53,9 @@ export function calculateKpi(entries: Production, rates: Rates, hours: number) {
   };
 }
 export function stableCeil(value: number): number {
-  return Math.ceil(value - Math.min(1e-7, Number.EPSILON * 16 * Math.max(1, Math.abs(value))));
+  return Math.ceil(
+    value - Math.min(1e-7, Number.EPSILON * 16 * Math.max(1, Math.abs(value))),
+  );
 }
 export function targetSuggestion(
   target: number,

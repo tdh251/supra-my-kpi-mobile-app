@@ -8,6 +8,16 @@ const fs = require("node:fs");
   page.on("pageerror", (e) => errors.push(e.message));
   await page.goto("http://127.0.0.1:8087");
   await page.getByTestId("kpi-value").waitFor();
+  const goTab = async (name) => {
+    await page.getByRole("tab", { name, exact: true }).click();
+    const route =
+      name === "KPI" ? "/" : name === "Cài đặt" ? "/settings" : "/attendance";
+    await page.waitForURL(`http://127.0.0.1:8087${route}`);
+    if (name === "KPI") {
+      await page.getByTestId("kpi-value").waitFor();
+      await page.getByText("My KPI", { exact: true }).scrollIntoViewIfNeeded();
+    }
+  };
   const add = async (category, value, pcb) => {
     await page
       .getByRole("button", { name: `Thêm ${category}`, exact: true })
@@ -26,8 +36,18 @@ const fs = require("node:fs");
   };
   await add("Chẵn", 792);
   assert.equal(await page.getByTestId("kpi-value").innerText(), "100,00%");
-  await page.getByRole("tab", { name: "Cài đặt", exact: true }).click();
-  await page.getByRole("tab", { name: "KPI", exact: true }).click();
+  const hours = page.getByRole("textbox", {
+    name: "Số giờ dự tính",
+    exact: true,
+  });
+  await hours.fill("4");
+  assert.equal(await page.getByTestId("kpi-value").innerText(), "200,00%");
+  await hours.fill("");
+  assert.equal(await page.getByTestId("kpi-value").innerText(), "—");
+  await hours.fill("8");
+  await hours.blur();
+  await goTab("Cài đặt");
+  await goTab("KPI");
   assert.equal(await page.getByTestId("kpi-value").innerText(), "100,00%");
   await add("Mix Lẻ", 2000);
   await add("Mix Chẵn", 10, 12);
@@ -50,19 +70,40 @@ const fs = require("node:fs");
     .getByText("Chưa có sản lượng. Thêm lần nhập đầu tiên.", { exact: true })
     .waitFor();
   await page.getByRole("button", { name: "Đóng", exact: true }).last().click();
-  await page.getByRole("tab", { name: "Cài đặt", exact: true }).click();
+  await goTab("Cài đặt");
   await page
     .getByRole("textbox", { name: "Định mức Chẵn", exact: true })
     .fill("100,5");
   await page.getByRole("button", { name: "Lưu định mức", exact: true }).click();
+  await page.getByRole("button", { name: /^Mục tiêu KPI ·/ }).click();
+  await page.getByRole("button", { name: "Lưu mốc", exact: true }).click();
+  await page.getByRole("alert").waitFor();
+  const target = page.getByRole("textbox", {
+    name: "Mốc KPI (%)",
+    exact: true,
+  });
+  await target.fill("160");
+  await page.getByRole("button", { name: "Lưu mốc", exact: true }).click();
+  await page.getByRole("dialog").getByText("160%", { exact: true }).waitFor();
+  await page.getByRole("button", { name: "Sửa mốc 150", exact: true }).click();
+  await page.getByRole("button", { name: "Xóa mốc 80", exact: true }).click();
+  await target.fill("155");
+  await page.getByRole("button", { name: "Lưu mốc", exact: true }).click();
+  await page.getByRole("dialog").getByText("155%", { exact: true }).waitFor();
+  assert.equal(
+    await page.getByRole("dialog").getByText("150%", { exact: true }).count(),
+    0,
+  );
+  await page.getByRole("button", { name: "Xóa mốc 160", exact: true }).click();
+  await page.getByRole("button", { name: "Đóng", exact: true }).last().click();
   await page.getByRole("button", { name: "Tối", exact: true }).click();
-  await page.getByRole("tab", { name: "KPI", exact: true }).click();
+  await goTab("KPI");
   fs.mkdirSync("artifacts/screenshots", { recursive: true });
   await page.screenshot({ path: "artifacts/screenshots/kpi-dark.png" });
   await page.reload();
   await page.getByTestId("kpi-value").waitFor();
   assert.equal(await page.getByTestId("kpi-value").innerText(), "0,00%");
-  await page.getByRole("tab", { name: "Cài đặt", exact: true }).click();
+  await goTab("Cài đặt");
   assert.equal(
     await page
       .getByRole("textbox", { name: "Định mức Chẵn", exact: true })
@@ -70,7 +111,7 @@ const fs = require("node:fs");
     "100,5",
   );
   await page.getByRole("button", { name: "Sáng", exact: true }).click();
-  await page.getByRole("tab", { name: "Chấm công", exact: true }).click();
+  await goTab("Chấm công");
   await page.getByRole("button", { name: "Mở cài đặt kết nối" }).waitFor();
   assert.equal(
     await page
@@ -83,13 +124,27 @@ const fs = require("node:fs");
   });
   for (const width of [320, 360, 430]) {
     await page.setViewportSize({ width, height: 740 });
-    await page.getByRole("tab", { name: "KPI", exact: true }).click();
+    await goTab("KPI");
     const overflow = await page.evaluate(
       () => document.documentElement.scrollWidth > window.innerWidth,
     );
     assert.equal(overflow, false, `Horizontal overflow at ${width}`);
     await page.screenshot({ path: `artifacts/screenshots/kpi-${width}.png` });
   }
+  await page.context().setOffline(true);
+  await page.getByRole("button", { name: "Thêm Chẵn", exact: true }).click();
+  await page.setViewportSize({ width: 360, height: 380 });
+  await page.getByRole("textbox", { name: "Số thùng", exact: true }).fill("10");
+  const confirm = page.getByRole("button", { name: "Xác nhận", exact: true });
+  await confirm.scrollIntoViewIfNeeded();
+  const bounds = await confirm.boundingBox();
+  assert(
+    bounds && bounds.y >= 0 && bounds.y + bounds.height <= 380,
+    "Confirm must be reachable at keyboard-sized viewport",
+  );
+  await page.screenshot({ path: "artifacts/screenshots/entry-compact.png" });
+  await confirm.click();
+  assert.equal(await page.getByTestId("kpi-value").innerText(), "1,24%");
   assert.deepEqual(errors, []);
   console.log(
     "PASS: CRUD, khấu trừ 1700, giữ dữ liệu qua tab, khởi động mới reset KPI, lưu định mức, theme, chưa kết nối, màn hình 320/360/430px; no JS errors.",

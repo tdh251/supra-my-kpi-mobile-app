@@ -71,7 +71,8 @@ export default function SettingsScreen() {
   const [status, setStatus] = useState("");
   const [targetSheet, setTargetSheet] = useState(false);
   const [targetValue, setTargetValue] = useState("");
-  const [targetIndex, setTargetIndex] = useState<number | null>(null);
+  const [targetError, setTargetError] = useState("");
+  const [editingTarget, setEditingTarget] = useState<number | null>(null);
   const [confirm, setConfirm] = useState<
     "rates" | "targets" | "all" | "disconnect" | null
   >(null);
@@ -123,23 +124,34 @@ export default function SettingsScreen() {
         { url: url.trim(), token: secret.trim() },
         "ping",
       );
-      if (ping.version !== "1.0")
+      if (!ping || ping.version !== "1.0")
         throw new Error("Phiên bản API chưa tương thích.");
       setStatus("Kết nối thành công");
     }, "Kết nối Google Sheets thành công.");
-  const saveTarget = () =>
-    void run(async () => {
+  const saveTarget = async () => {
+    if (busy) return;
+    setBusy(true);
+    setTargetError("");
+    try {
       const value = parseDecimal(targetValue);
       if (!positive(value) || value > 10000)
         throw new Error("Mốc KPI phải lớn hơn 0 và không quá 10.000%.");
-      const targets = settings.targets.filter((_, i) => i !== targetIndex);
+      const targets = settings.targets.filter((n) => n !== editingTarget);
       targets.push(value);
       const unique = [...new Set(targets)].sort((a, b) => a - b);
       if (unique.length > 30) throw new Error("Tối đa 30 mốc KPI.");
       await save({ ...settings, targets: unique });
       setTargetValue("");
-      setTargetIndex(null);
-    }, "Đã lưu mốc KPI.");
+      setEditingTarget(null);
+      notify("Đã lưu mốc KPI.");
+    } catch (e) {
+      setTargetError(
+        e instanceof Error ? e.message : "Không lưu được mốc KPI.",
+      );
+    } finally {
+      setBusy(false);
+    }
+  };
   const restore = () => {
     const kind = confirm;
     setConfirm(null);
@@ -334,7 +346,7 @@ export default function SettingsScreen() {
         title="Mục tiêu KPI"
         onClose={() => setTargetSheet(false)}
       >
-        {settings.targets.map((v, i) => (
+        {settings.targets.map((v) => (
           <View key={v} style={styles.row}>
             <Text style={{ flex: 1 }}>
               {number(v, Number.isInteger(v) ? 0 : 1)}%
@@ -343,7 +355,8 @@ export default function SettingsScreen() {
               accessibilityLabel={`Sửa mốc ${v}`}
               icon={(p) => <Pencil {...p} />}
               onPress={() => {
-                setTargetIndex(i);
+                setEditingTarget(v);
+                setTargetError("");
                 setTargetValue(String(v));
               }}
             />
@@ -367,11 +380,19 @@ export default function SettingsScreen() {
         ))}
         <TextInput
           mode="outlined"
-          label={targetIndex === null ? "Thêm mốc KPI (%)" : "Sửa mốc KPI (%)"}
+          label={
+            editingTarget === null ? "Thêm mốc KPI (%)" : "Sửa mốc KPI (%)"
+          }
+          accessibilityLabel="Mốc KPI (%)"
           value={targetValue}
           keyboardType="decimal-pad"
           onChangeText={setTargetValue}
         />
+        {!!targetError && (
+          <Text accessibilityRole="alert" style={{ color: t.colors.error }}>
+            {targetError}
+          </Text>
+        )}
         <Button
           mode="contained"
           disabled={busy}
@@ -380,10 +401,10 @@ export default function SettingsScreen() {
         >
           Lưu mốc
         </Button>
-        {targetIndex !== null && (
+        {editingTarget !== null && (
           <Button
             onPress={() => {
-              setTargetIndex(null);
+              setEditingTarget(null);
               setTargetValue("");
             }}
           >

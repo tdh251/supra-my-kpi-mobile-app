@@ -14,10 +14,14 @@ $sdk = (Resolve-Path .tools/android-sdk).Path
 & "$sdk/cmdline-tools/latest/bin/android.exe" --sdk="$sdk" sdk install platforms/android-37.0
 & "$sdk/cmdline-tools/latest/bin/android.exe" --sdk="$sdk" sdk install build-tools/37.0.0
 & "$sdk/cmdline-tools/latest/bin/android.exe" --sdk="$sdk" sdk install ndk/27.1.12297006
+& "$sdk/cmdline-tools/latest/bin/android.exe" --sdk="$sdk" sdk install cmake/3.22.1
+python scripts/bootstrap-ninja.py
 npm run build:apk
 ```
 
 Công cụ Android CLI mới dùng tên package dạng `/`; xem `android sdk list --all` nếu repository thay đổi. Nếu dùng SDK Android Studio sẵn có, đặt ANDROID_HOME trỏ đến SDK đó. Cần JDK tương thích Gradle wrapper của SDK; bản này sinh Gradle 9.4.1, chạy được với JDK 25. Không dùng tùy tiện JDK/Gradle khác phiên bản.
+
+CMake 3.22.1 của Android SDK kèm Ninja 1.10.2 có thể lỗi `mkdir ... No such file or directory` khi đường dẫn C++ dài trên Windows. Script bootstrap-ninja nâng Ninja lên 1.13.2 đã kiểm tra SHA256, chỉ trong SDK `.tools` của dự án, giữ bản gốc. Với SDK ngoài dự án, tự cấu hình Ninja ≥1.12 và Windows LongPathsEnabled theo [hướng dẫn Reanimated](https://docs.swmansion.com/react-native-reanimated/docs/guides/building-on-windows/). Không sửa source thư viện để né lỗi build.
 
 Script `build-android.ps1` chạy prebuild, ghi `android/local.properties` theo SDK máy hiện tại, chạy `assembleRelease`, kiểm tra APK tồn tại rồi sao chép đến `artifacts/My-KPI-1.0.0.apk` và in SHA256. Folder android là mã sinh; không đặt chỉnh sửa nguồn quan trọng chỉ trong đó. Script có BOM UTF-8 để PowerShell 5.1 đọc đúng tiếng Việt.
 

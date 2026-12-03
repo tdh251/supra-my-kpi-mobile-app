@@ -80,6 +80,11 @@ export async function apiRequest<T>(
         body?.error?.code ?? "API",
         body?.error?.message ?? "Máy chủ từ chối yêu cầu.",
       );
+    if (body.data === undefined)
+      throw new ApiError(
+        "INVALID_RESPONSE",
+        "Máy chủ không trả dữ liệu xác nhận. Hãy tải lại để kiểm tra.",
+      );
     return body.data as T;
   } catch (error) {
     if (error instanceof ApiError) throw error;

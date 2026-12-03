@@ -69,6 +69,8 @@ export const useAttendanceStore = create<State>((set, get) => ({
         ),
         apiRequest<Attendance[]>(c, "getAttendanceByMonth", { month }),
       ]);
+      if (!current || typeof current !== "object")
+        throw new Error("Dữ liệu ngày công trả về không hợp lệ.");
       const today = normalize(current.today),
         active = normalize(current.active);
       if (!Array.isArray(rows)) throw new Error("Lịch sử trả về không hợp lệ.");
@@ -96,9 +98,16 @@ export const useAttendanceStore = create<State>((set, get) => ({
     const id = pending.id;
     set({ busy: true, error: "" });
     try {
-      normalize(
-        await apiRequest<Attendance>(connection(), action, payload, id),
+      const saved = await apiRequest<Attendance>(
+        connection(),
+        action,
+        payload,
+        id,
       );
+      if (!isAttendance(saved))
+        throw new Error(
+          "Máy chủ chưa trả bản ghi xác nhận hợp lệ. Hãy tải lại trước khi thao tác tiếp.",
+        );
       if (run !== generation) return;
       pending = null;
       set({ busy: false });

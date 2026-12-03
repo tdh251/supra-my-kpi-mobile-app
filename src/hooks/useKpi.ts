@@ -12,7 +12,7 @@ export function useKpi(plannedDraft?: number) {
       ? workingHours(today.checkIn, today.checkOut, today.breakMinutes)
       : null;
   const useActual = settings.useActualHours && actual !== null;
-  const hours = useActual ? actual : plannedDraft ?? production.plannedHours;
+  const hours = useActual ? actual : (plannedDraft ?? production.plannedHours);
   return {
     ...calculateKpi(production, settings.rates, hours),
     hours,

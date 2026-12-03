@@ -138,7 +138,13 @@ function harness(mode = "native-v1") {
       },
     },
   });
-  for (const name of ["Config", "Security", "Attendance", "Code"])
+  for (const name of [
+    "Config",
+    "Security",
+    "Attendance",
+    "LegacyMigration",
+    "Code",
+  ])
     vm.runInContext(
       fs.readFileSync(`google-apps-script/${name}.gs`, "utf8"),
       context,
@@ -272,4 +278,34 @@ test("check-in tự động dùng ngày/giờ máy chủ và chặn lần hai", 
   const current = h.call("getTodayAttendance").data;
   expect(current.today.date).toBe(today);
   expect(Date.parse(current.today.checkIn) % 1800000).toBe(0);
+});
+test("legacy ca qua đêm chỉ sửa bằng ngày kết thúc do quản trị xác nhận", () => {
+  const h = harness("legacy-v12");
+  h.rows.push([
+    "old-id",
+    "2026-01-02",
+    "Đi làm",
+    22 / 24,
+    7 / 24,
+    "",
+    8 / 24,
+    "giữ nguyên",
+    new Date("2026-01-03T08:00:00+07:00"),
+  ]);
+  expect(h.call("getAttendanceByMonth", { month: "2026-01" }).error.code).toBe(
+    "LEGACY_OVERNIGHT",
+  );
+  Object.assign(h.props, {
+    LEGACY_FIX_DATE: "2026-01-02",
+    LEGACY_FIX_CHECKOUT_DATE: "2026-01-03",
+    LEGACY_FIX_BREAK_MINUTES: "60",
+  });
+  expect(h.context.migrateLegacyOvernight().workingHours).toBe(8);
+  const record = h.call("getAttendanceByMonth", { month: "2026-01" }).data[0];
+  expect(record.checkOut).toBe("2026-01-03T00:00:00.000Z");
+  expect(h.rows[2][7]).toBe("giữ nguyên");
+  h.rows[2][3] = 21 / 24;
+  expect(h.call("getAttendanceByMonth", { month: "2026-01" }).error.code).toBe(
+    "CONFLICT",
+  );
 });

@@ -8,27 +8,23 @@ afterEach(() => {
   jest.useRealTimers();
 });
 test("token chỉ nằm trong body, đọc cũng xác thực", async () => {
-  const fetcher = jest
-    .spyOn(global, "fetch")
-    .mockResolvedValue({
-      ok: true,
-      json: async () => ({ success: true, data: { version: "1.0" } }),
-    } as Response);
+  const fetcher = jest.spyOn(global, "fetch").mockResolvedValue({
+    ok: true,
+    json: async () => ({ success: true, data: { version: "1.0" } }),
+  } as Response);
   expect(await apiRequest(c, "ping")).toEqual({ version: "1.0" });
   const [url, options] = fetcher.mock.calls[0]!;
   expect(url).not.toContain(c.token);
   expect(JSON.parse(options?.body as string).token).toBe(c.token);
 });
 test("API từ chối xác thực", async () => {
-  jest
-    .spyOn(global, "fetch")
-    .mockResolvedValue({
-      ok: true,
-      json: async () => ({
-        success: false,
-        error: { code: "UNAUTHORIZED", message: "Token không hợp lệ." },
-      }),
-    } as Response);
+  jest.spyOn(global, "fetch").mockResolvedValue({
+    ok: true,
+    json: async () => ({
+      success: false,
+      error: { code: "UNAUTHORIZED", message: "Token không hợp lệ." },
+    }),
+  } as Response);
   await expect(apiRequest(c, "ping")).rejects.toMatchObject({
     code: "UNAUTHORIZED",
   });
@@ -84,4 +80,15 @@ test("không chấp nhận dữ liệu chấm công sai từ máy chủ", () => 
       updatedAt: "",
     }),
   ).toBe(false);
+});
+test("máy chủ báo success nhưng thiếu dữ liệu xác nhận bị từ chối", async () => {
+  jest
+    .spyOn(global, "fetch")
+    .mockResolvedValue({
+      ok: true,
+      json: async () => ({ success: true }),
+    } as Response);
+  await expect(
+    apiRequest(c, "checkIn", {}, "request-id"),
+  ).rejects.toMatchObject({ code: "INVALID_RESPONSE" });
 });

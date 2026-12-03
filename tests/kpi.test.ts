@@ -83,3 +83,7 @@ test("sản lượng thập phân/âm/quá giới hạn được chặn", () => 
     expect(calculateKpi(p, rates, 8).valid).toBe(false);
   }
 });
+test("ceil không làm thiếu đơn vị với giá trị lớn", () => {
+  expect(stableCeil(1e15)).toBe(1e15);
+  expect(stableCeil(1e12 + 0.5)).toBe(1e12 + 1);
+});

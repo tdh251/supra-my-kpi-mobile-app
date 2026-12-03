@@ -44,7 +44,11 @@ export default function KpiScreen() {
   const { settings } = useSettingsStore();
   const [hours, setHours] = useState<string | null>(null);
   const parsedHours = hours === null ? undefined : parseDecimal(hours);
-  const k = useKpi(parsedHours === undefined || (positive(parsedHours) && parsedHours <= 24) ? parsedHours : NaN);
+  const k = useKpi(
+    parsedHours === undefined || (positive(parsedHours) && parsedHours <= 24)
+      ? parsedHours
+      : NaN,
+  );
   const notify = useNotify();
   const [sheet, setSheet] = useState<{
     category: Category;
@@ -150,11 +154,18 @@ export default function KpiScreen() {
           </View>
         </View>
         <View style={local.divider} />
-        <View style={styles.row}>
+        <View style={[styles.row, { gap: 6 }]}>
           <Clock3 color="white" size={18} />
-          <Text style={{ color: "white", flex: 1 }}>Giờ dự tính</Text>
+          <Text
+            numberOfLines={1}
+            style={{ color: "white", flex: 1, fontSize: 12 }}
+          >
+            Giờ dự tính
+          </Text>
           <IconButton
             accessibilityLabel="Giảm 0,5 giờ"
+            style={{ margin: 0, width: 40, height: 44 }}
+            hitSlop={4}
             icon={(p) => <Minus {...p} />}
             iconColor="white"
             size={18}
@@ -166,7 +177,11 @@ export default function KpiScreen() {
           <TextInput
             accessibilityLabel="Số giờ dự tính"
             value={hours ?? String(store.plannedHours).replace(".", ",")}
-            onChangeText={v => { setHours(v); const n = parseDecimal(v); if (positive(n) && n <= 24) store.setHours(n); }}
+            onChangeText={(v) => {
+              setHours(v);
+              const n = parseDecimal(v);
+              if (positive(n) && n <= 24) store.setHours(n);
+            }}
             keyboardType="decimal-pad"
             onBlur={() => {
               if (hours !== null) setWorkHours(parseDecimal(hours));
@@ -179,13 +194,15 @@ export default function KpiScreen() {
             underlineColor="#7A93C4"
             activeUnderlineColor="white"
             style={{
-              width: 56,
+              width: 48,
               backgroundColor: "transparent",
               textAlign: "center",
             }}
           />
           <IconButton
             accessibilityLabel="Tăng 0,5 giờ"
+            style={{ margin: 0, width: 40, height: 44 }}
+            hitSlop={4}
             icon={(p) => <Plus {...p} />}
             iconColor="white"
             size={18}
@@ -195,7 +212,7 @@ export default function KpiScreen() {
         <Text style={local.muted}>
           {k.useActual
             ? `Đang tính theo ${number(k.hours, 2)} giờ thực tế`
-            : `Đang tính theo ${positive(k.hours) ? number(k.hours, 2) : '—'} giờ dự tính`}
+            : `Đang tính theo ${positive(k.hours) ? number(k.hours, 2) : "—"} giờ dự tính`}
           {k.actual !== null && !k.useActual
             ? ` · Thực tế ${number(k.actual, 2)} giờ`
             : ""}
